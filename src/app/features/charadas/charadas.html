@@ -68,12 +68,16 @@
           </span>
         </div>
 
+        <p id="charades-card-help" class="sr-only">
+          Mantén presionada la tarjeta para ver la palabra y suéltala para ocultarla.
+        </p>
         <button
+          data-testid="charades-card-button"
           class="flip-card reveal-card my-8 w-full text-center sm:my-10"
           [class.word-change-a]="wordAnimation()"
           [class.word-change-b]="!wordAnimation()"
           type="button"
-          aria-label="Mantén presionada la tarjeta para ver la palabra y suéltala para ocultarla"
+          aria-describedby="charades-card-help"
           [attr.aria-pressed]="revealed()"
           (pointerdown)="revealWord($event)"
           (pointerup)="hideWord()"

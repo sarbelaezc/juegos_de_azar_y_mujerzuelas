@@ -22,6 +22,8 @@ describe('Home', () => {
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Elige un juego');
     expect(compiled.querySelectorAll('[data-testid="game-card"]')).toHaveLength(2);
+    expect(compiled.querySelectorAll('[data-testid="game-card"] h2')).toHaveLength(2);
+    expect(compiled.querySelector('h3')).toBeNull();
     const gameCards = compiled.querySelectorAll<HTMLAnchorElement>('[data-testid="game-card"]');
     expect(gameCards[0].getAttribute('href')).toBe('/charadas');
     expect(gameCards[1].getAttribute('href')).toBe('/impostor');
@@ -130,7 +132,7 @@ describe('Charadas game', () => {
     expect(compiled.querySelector('#next-word-help')?.textContent)
       .toContain('Ya puedes pasar a la siguiente palabra');
     const cardAnimationBeforeNext = compiled
-      .querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
+      .querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]')
       ?.classList.contains('word-change-a');
 
     card?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
@@ -144,10 +146,24 @@ describe('Charadas game', () => {
     nextButton?.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
+    expect(compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]')
       ?.classList.contains('word-change-a')).toBe(!cardAnimationBeforeNext);
     expect(compiled.querySelector('[aria-live="polite"]')?.textContent)
       .not.toBe(remainingBeforeReveal);
+  });
+
+  it('should keep the visible card text as its accessible name and describe how to use it', async () => {
+    const startButton = Array.from(compiled.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Empezar a jugar'));
+    startButton?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]');
+    expect(card).toBeTruthy();
+    expect(card?.hasAttribute('aria-label')).toBe(false);
+    const descriptionId = card?.getAttribute('aria-describedby') ?? '';
+    expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
   });
 
   it('should hide the word when the pointer interaction is cancelled', async () => {
@@ -178,7 +194,7 @@ describe('Charadas game', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const card = compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]');
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]');
     card?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     await fixture.whenStable();
     fixture.detectChanges();
@@ -322,6 +338,13 @@ describe('Impostor game', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     await clickButton('Revisar participantes');
+  }
+
+  async function dealAllRoles(playerCount: number): Promise<void> {
+    for (let index = 0; index < playerCount; index += 1) {
+      await holdRoleCard();
+      await clickButton(index === playerCount - 1 ? 'Terminar reparto' : 'Siguiente participante');
+    }
   }
 
   async function addVotes(name: string, count: number): Promise<void> {
@@ -516,6 +539,17 @@ describe('Impostor game', () => {
       .toContain('Beto');
   });
 
+  it('should keep the visible role card text as its accessible name and describe how to use it', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="impostor-card-button"]');
+    expect(card).toBeTruthy();
+    expect(card?.hasAttribute('aria-label')).toBe(false);
+    const descriptionId = card?.getAttribute('aria-describedby') ?? '';
+    expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
+  });
+
   it('should show the active player and allow reordering during role review', async () => {
     const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
 
@@ -536,6 +570,43 @@ describe('Impostor game', () => {
 
       expect(compiled.textContent).toContain(currentName);
       expect(compiled.querySelector('[aria-current="step"]')?.textContent).toContain('Revisando');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should let every participant review their role exactly once after reordering mid-round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      const reviewers: string[] = [];
+      const currentName = () =>
+        compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim() ?? '';
+
+      reviewers.push(currentName());
+      await clickButton('Siguiente participante');
+      expect(currentName()).toBe('Beto');
+
+      compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Cami hacia arriba"]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(currentName()).toBe('Beto');
+      expect(compiled.textContent).toContain('Jugador 2 de 3');
+      expect(compiled.textContent).toContain('Siguiente participante');
+      expect(compiled.textContent).not.toContain('Terminar reparto');
+
+      for (let step = 0; step < 5 && !compiled.textContent?.includes('¡A debatir!'); step += 1) {
+        reviewers.push(currentName());
+        await clickButton(
+          compiled.textContent?.includes('Terminar reparto') ? 'Terminar reparto' : 'Siguiente participante',
+        );
+      }
+
+      expect(compiled.textContent).toContain('¡A debatir!');
+      expect([...reviewers].sort()).toEqual(['Ana', 'Beto', 'Cami']);
     } finally {
       randomSpy.mockRestore();
     }
@@ -620,7 +691,8 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('3 / 3');
       await clickButton('Ver resultado');
 
-      expect(compiled.textContent).toContain('¡Encontraron a todos!');
+      expect(compiled.textContent).toContain('¡Encontraron al impostor!');
+      expect(compiled.textContent).not.toContain('Los impostores');
       expect(compiled.querySelector('li')?.textContent).toContain('Impostor');
       await clickButton('Revelar solución');
       expect(compiled.textContent).toContain('Aeropuerto');
@@ -693,6 +765,93 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('Los impostores eran');
       expect(compiled.textContent).toContain('Beto');
       expect(compiled.textContent).toContain('Cami');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+  it('should report a partial catch when only one of two impostors leads the vote', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Beto', 3);
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Atraparon a uno de los impostores');
+      expect(compiled.textContent).not.toContain('escap');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should use plural wording when two impostors escape', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Ana', 3);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Los impostores escaparon');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should give each of two impostors a different hint', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      const hints: string[] = [];
+      for (let index = 0; index < 7; index += 1) {
+        await holdRoleCard();
+        const hint = compiled.querySelector('[data-testid="impostor-hint"]')?.textContent?.trim();
+        if (hint) {
+          hints.push(hint);
+        }
+        await clickButton(index === 6 ? 'Terminar reparto' : 'Siguiente participante');
+      }
+
+      expect(hints).toHaveLength(2);
+      expect(new Set(hints).size).toBe(2);
+      expect(hints.every((hint) => IMPOSTOR_WORDS.Lugares[0].hints.includes(hint))).toBe(true);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should not repeat the secret word in the next round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      const secretWords: string[] = [];
+      for (let round = 0; round < 2; round += 1) {
+        await clickButton(round === 0 ? 'Repartir roles' : 'Nueva ronda');
+        await holdRoleCard();
+        secretWords.push(
+          compiled.querySelector('[data-testid="secret-word"]')?.textContent?.trim() ?? '',
+        );
+        await releaseRoleCard();
+        await clickButton('Siguiente participante');
+        await dealAllRoles(2);
+        await clickButton('Iniciar votación');
+        await addVotes('Ana', 1);
+        await clickButton('Ver resultado');
+      }
+
+      expect(secretWords[0]).toBe('Aeropuerto');
+      expect(secretWords[1]).toBeTruthy();
+      expect(secretWords[1]).not.toBe(secretWords[0]);
     } finally {
       randomSpy.mockRestore();
     }

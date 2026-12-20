@@ -225,15 +225,19 @@
           <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-8">
             <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">
-                Jugador {{ currentPlayerIndex() + 1 }} de {{ players().length }}
+                Jugador {{ reviewTurn() }} de {{ players().length }}
               </span>
               <span data-testid="current-player-name" class="max-w-full break-words text-sm font-semibold text-ink sm:text-right">{{ player.name }}</span>
             </div>
 
+            <p id="impostor-card-help" class="sr-only">
+              Mantén presionada la tarjeta para ver tu rol y suéltala para ocultarlo.
+            </p>
             <button
+              data-testid="impostor-card-button"
               class="flip-card reveal-card my-10 w-full text-center"
               type="button"
-              aria-label="Mantén presionada la tarjeta para ver tu rol y suéltala para ocultarlo"
+              aria-describedby="impostor-card-help"
               [attr.aria-pressed]="cardRevealed()"
               (pointerdown)="revealCard($event)"
               (pointerup)="hideCard()"
@@ -274,7 +278,7 @@
                         {{ secretWord()?.category }}
                       </p>
                       <p data-testid="impostor-hint" class="mb-2 text-sm text-red-800">
-                        {{ secretWord()?.hint }}
+                        {{ hintFor(player) }}
                       </p>
                       <p class="mb-0 text-sm text-red-800">No conoces la palabra. Escucha las pistas y trata de descubrirla.</p>
                     } @else {
@@ -292,7 +296,7 @@
               type="button"
               (click)="passToNextPlayer()"
             >
-              {{ currentPlayerIndex() + 1 === players().length ? 'Terminar reparto' : 'Siguiente participante' }}
+              {{ isLastReview() ? 'Terminar reparto' : 'Siguiente participante' }}
             </button>
           </div>
 
@@ -437,16 +441,8 @@
       } @else {
         <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
           <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación completada</p>
-          @if (votingOutcome() === 'found') {
-            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">¡Encontraron a todos!</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">Los impostores recibieron los votos más altos.</p>
-          } @else if (votingOutcome() === 'tie') {
-            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">La votación quedó empatada</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">No hubo un acuerdo claro para identificar a todos los impostores.</p>
-          } @else {
-            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">El impostor escapó</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">El grupo no identificó a todos los impostores.</p>
-          }
+          <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">{{ resultSummary().title }}</h2>
+          <p class="mb-5 text-sm leading-6 text-muted">{{ resultSummary().description }}</p>
 
           <ol class="mb-6 space-y-2" aria-label="Votos recibidos por participante">
             @for (entry of voteTally(); track entry.id) {

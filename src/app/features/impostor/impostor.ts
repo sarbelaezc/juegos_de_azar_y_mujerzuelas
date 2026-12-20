@@ -10,7 +10,7 @@ interface Player {
 interface SecretWord {
   word: string;
   category: string;
-  hint: string;
+  hints: Record<number, string>;
 }
 
 interface WordEntry {
@@ -19,6 +19,12 @@ interface WordEntry {
 }
 
 type GameStage = 'count' | 'names' | 'players' | 'reveal' | 'discussion' | 'voting' | 'results';
+type VotingOutcome = 'found' | 'partial' | 'tie' | 'escaped';
+
+interface ResultSummary {
+  title: string;
+  description: string;
+}
 
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 12;
@@ -51,6 +57,9 @@ export class Impostor {
   protected readonly answerRevealed = signal(false);
   protected readonly secretWord = signal<SecretWord | null>(null);
   protected readonly impostorIds = signal<number[]>([]);
+  private readonly reviewedPlayerIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly reviewTurn = computed(() => this.reviewedPlayerIds().size + 1);
+  protected readonly isLastReview = computed(() => this.reviewTurn() >= this.players().length);
   protected readonly currentPlayer = computed(
     () => this.players()[this.currentPlayerIndex()] ?? null,
   );
@@ -76,7 +85,7 @@ export class Impostor {
     const highestVoteCount = Math.max(0, ...tally.map((entry) => entry.votes));
     return tally.filter((entry) => entry.votes === highestVoteCount);
   });
-  protected readonly votingOutcome = computed(() => {
+  protected readonly votingOutcome = computed<VotingOutcome>(() => {
     const leaders = this.voteLeaders();
     const allImpostorsFound = this.impostorIds().every((id) =>
       leaders.some((leader) => leader.id === id),
@@ -86,14 +95,21 @@ export class Impostor {
     if (allImpostorsFound && onlyImpostorsLead) {
       return 'found';
     }
+    if (onlyImpostorsLead) {
+      return 'partial';
+    }
     if (leaders.some((leader) => this.impostorIds().includes(leader.id)) &&
       leaders.some((leader) => !this.impostorIds().includes(leader.id))) {
       return 'tie';
     }
     return 'escaped';
   });
+  protected readonly resultSummary = computed(() =>
+    this.describeOutcome(this.votingOutcome(), this.impostorIds().length > 1),
+  );
 
   private nextPlayerId = 1;
+  private readonly unusedWordIndexes = signal<readonly number[]>([]);
 
   protected decreasePlayerCount(): void {
     this.playerCount.update((count) => Math.max(MIN_PLAYERS, count - 1));
@@ -256,9 +272,8 @@ export class Impostor {
         shuffledPlayers[index],
       ];
     }
-    const wordIndex = Math.floor(Math.random() * WORD_BANK.length);
-    const selectedWord = WORD_BANK[wordIndex];
-    const hintIndex = Math.floor(Math.random() * selectedWord.hints.length);
+    const selectedWord = WORD_BANK[this.drawWordIndex()];
+    const firstHintIndex = Math.floor(Math.random() * selectedWord.hints.length);
     const impostorIds = shuffledPlayers
       .slice(0, this.getImpostorCount(players.length))
       .map((player) => player.id);
@@ -266,9 +281,15 @@ export class Impostor {
     this.secretWord.set({
       word: selectedWord.word,
       category: selectedWord.category,
-      hint: selectedWord.hints[hintIndex],
+      hints: Object.fromEntries(
+        impostorIds.map((id, position) => [
+          id,
+          selectedWord.hints[(firstHintIndex + position) % selectedWord.hints.length],
+        ]),
+      ),
     });
     this.currentPlayerIndex.set(0);
+    this.reviewedPlayerIds.set(new Set());
     this.cardRevealed.set(false);
     this.answerRevealed.set(false);
     this.votes.set({});
@@ -308,8 +329,15 @@ export class Impostor {
 
   protected passToNextPlayer(): void {
     this.cardRevealed.set(false);
-    const nextIndex = this.currentPlayerIndex() + 1;
-    if (nextIndex >= this.players().length) {
+    const currentPlayerId = this.currentPlayer()?.id;
+    const reviewed = new Set(this.reviewedPlayerIds());
+    if (currentPlayerId !== undefined) {
+      reviewed.add(currentPlayerId);
+    }
+    this.reviewedPlayerIds.set(reviewed);
+
+    const nextIndex = this.players().findIndex((player) => !reviewed.has(player.id));
+    if (nextIndex === -1) {
       this.stage.set('discussion');
       return;
     }
@@ -368,6 +396,54 @@ export class Impostor {
 
   protected isImpostor(player: Player): boolean {
     return this.impostorIds().includes(player.id);
+  }
+
+  protected hintFor(player: Player): string {
+    return this.secretWord()?.hints[player.id] ?? '';
+  }
+
+  private drawWordIndex(): number {
+    const available =
+      this.unusedWordIndexes().length > 0
+        ? this.unusedWordIndexes()
+        : WORD_BANK.map((_, index) => index);
+    const position = Math.floor(Math.random() * available.length);
+    this.unusedWordIndexes.set(available.filter((_, index) => index !== position));
+    return available[position];
+  }
+
+  private describeOutcome(outcome: VotingOutcome, twoImpostors: boolean): ResultSummary {
+    switch (outcome) {
+      case 'found':
+        return twoImpostors
+          ? {
+              title: '¡Encontraron a todos!',
+              description: 'Los impostores recibieron los votos más altos.',
+            }
+          : {
+              title: '¡Encontraron al impostor!',
+              description: 'El impostor recibió la mayor cantidad de votos.',
+            };
+      case 'partial':
+        return {
+          title: 'Atraparon a uno de los impostores',
+          description: 'Uno recibió la mayor cantidad de votos, pero el otro pasó desapercibido.',
+        };
+      case 'tie':
+        return {
+          title: 'La votación quedó empatada',
+          description: twoImpostors
+            ? 'No hubo un acuerdo claro para identificar a todos los impostores.'
+            : 'No hubo un acuerdo claro para identificar al impostor.',
+        };
+      case 'escaped':
+        return twoImpostors
+          ? {
+              title: 'Los impostores escaparon',
+              description: 'El grupo no identificó a ninguno de los impostores.',
+            }
+          : { title: 'El impostor escapó', description: 'El grupo no identificó al impostor.' };
+    }
   }
 
   private getImpostorCount(playerCount: number): number {

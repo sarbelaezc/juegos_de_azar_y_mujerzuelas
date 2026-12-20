@@ -113,8 +113,9 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
 - **Jugar de nuevo** mezcla y reinicia el banco completo de la dificultad actual; **Cambiar
   dificultad** permite volver a elegir el nivel y comenzar una nueva partida.
 - Los bancos de `charades-words.json` deben contener palabras únicas dentro de cada dificultad.
-  Las consignas deben ser breves (máximo tres palabras) y fáciles de representar, evitando
-  situaciones narradas o refranes. Al añadir o modificar estas reglas, actualizar las pruebas de
+  Las consignas deben ser breves (máximo seis palabras) y fáciles de representar. Fácil e
+  intermedio usan palabras o frases cortas; difícil puede incluir refranes y expresiones
+  conocidas. Al añadir o modificar estas reglas, actualizar las pruebas de
   `src/app/app.spec.ts`, que cubren el banco, el revelado, la cancelación, el uso de teclado, la
   ausencia de repeticiones y el reinicio.
 
@@ -128,24 +129,29 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
   agregar o eliminar participantes, respetando el mínimo y máximo.
 - Cada ronda asigna al azar una palabra del banco categorizado, los impostores y una pista para
-  cada impostor. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
+  cada impostor. Con dos impostores, cada uno recibe una pista distinta de la misma palabra. Las
+  palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
   breves y distintas (máximo cinco palabras) por palabra; deben sugerir asociaciones sin definir
   directamente la respuesta ni repetir una pista genérica.
 - Los roles se revisan en privado pasando un mismo dispositivo, de uno en uno. La tarjeta revela
   el rol mientras se mantiene presionada y lo oculta al soltarla o cancelar la interacción; debe
   funcionar con puntero y teclado. Los jugadores normales reciben la palabra secreta y cada
   impostor recibe su pista, sin revelar la palabra.
-- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar. Si
+- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar.
+  Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
+  su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
   se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
   nuevo antes de continuar.
 - Tras el reparto, el grupo puede debatir y pasar a una votación pública por participante.
   Deben permitirse entre cero y tantos votos por persona como jugadores haya, el total no puede
   superar el número de participantes y no se puede finalizar una votación vacía.
-- Los resultados deben resaltar quién era realmente impostor, contemplar empates y permitir
-  revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
+- Los resultados deben resaltar quién era realmente impostor, contemplar empates, distinguir
+  cuando se atrapa solo a uno de dos impostores, usar singular o plural según la cantidad de
+  impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
 - Al cambiar estas reglas, actualizar las pruebas en `src/app/app.spec.ts` para cubrir límites
   de participantes, nombres duplicados, asignación de roles, pista, privacidad y ocultamiento,
-  reordenamiento, eliminación, suma y resta de votos, empates y resultados con uno o dos impostores.
+  reordenamiento, eliminación, suma y resta de votos, empates, resultados con uno o dos impostores
+  (incluida la captura parcial), pistas distintas por impostor y palabras sin repetición entre rondas.
 
 ## Contribuir
 
