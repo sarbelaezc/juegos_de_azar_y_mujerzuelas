@@ -162,6 +162,7 @@ describe('Charadas game', () => {
     const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]');
     expect(card).toBeTruthy();
     expect(card?.hasAttribute('aria-label')).toBe(false);
+    expect(card?.hasAttribute('aria-live')).toBe(false);
     const descriptionId = card?.getAttribute('aria-describedby') ?? '';
     expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
   });
@@ -546,6 +547,7 @@ describe('Impostor game', () => {
     const card = compiled.querySelector<HTMLButtonElement>('[data-testid="impostor-card-button"]');
     expect(card).toBeTruthy();
     expect(card?.hasAttribute('aria-label')).toBe(false);
+    expect(card?.hasAttribute('aria-live')).toBe(false);
     const descriptionId = card?.getAttribute('aria-describedby') ?? '';
     expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
   });

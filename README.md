@@ -72,6 +72,7 @@ npm test
     │   │   ├── charadas/             # Juego y banco por dificultad
     │   │   └── impostor/             # Participantes, reparto, votación y resultados
     │   └── shared/
+    │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       └── site-header/          # Encabezado compartido
     ├── index.html
     ├── main.ts

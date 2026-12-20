@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { HoldToReveal } from '../../shared/hold-to-reveal/hold-to-reveal';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import WORDS from './impostor-words.json';
 
@@ -35,7 +36,7 @@ const WORD_BANK = Object.entries(WORDS).flatMap(([category, entries]) =>
 
 @Component({
   selector: 'app-impostor',
-  imports: [SiteHeader],
+  imports: [HoldToReveal, SiteHeader],
   templateUrl: './impostor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -298,33 +299,12 @@ export class Impostor {
     this.stage.set('reveal');
   }
 
-  protected revealCard(event: PointerEvent): void {
-    if (event.button !== 0) {
-      return;
-    }
-
-    event.preventDefault();
-    this.capturePointer(event);
-    this.cardRevealed.set(true);
-  }
-
-  protected revealCardWithKeyboard(event: KeyboardEvent): void {
-    if (event.key !== ' ' && event.key !== 'Enter') {
-      return;
-    }
-
-    event.preventDefault();
+  protected revealCard(): void {
     this.cardRevealed.set(true);
   }
 
   protected hideCard(): void {
     this.cardRevealed.set(false);
-  }
-
-  protected hideCardWithKeyboard(event: KeyboardEvent): void {
-    if (event.key === ' ' || event.key === 'Enter') {
-      this.hideCard();
-    }
   }
 
   protected passToNextPlayer(): void {
@@ -457,16 +437,5 @@ export class Impostor {
 
   private normalizeName(name: string): string {
     return name.trim().replace(/\s+/g, ' ').normalize('NFC').toLocaleLowerCase('es');
-  }
-
-  private capturePointer(event: PointerEvent): void {
-    const target = event.currentTarget;
-    if (
-      typeof event.pointerId === 'number' &&
-      target instanceof HTMLElement &&
-      typeof target.setPointerCapture === 'function'
-    ) {
-      target.setPointerCapture(event.pointerId);
-    }
   }
 }
