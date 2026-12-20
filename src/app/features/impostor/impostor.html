@@ -230,10 +230,14 @@
               <span data-testid="current-player-name" class="max-w-full break-words text-sm font-semibold text-ink sm:text-right">{{ player.name }}</span>
             </div>
 
+            <p id="impostor-card-help" class="sr-only">
+              Mantén presionada la tarjeta para ver tu rol y suéltala para ocultarlo.
+            </p>
             <button
+              data-testid="impostor-card-button"
               class="flip-card reveal-card my-10 w-full text-center"
               type="button"
-              aria-label="Mantén presionada la tarjeta para ver tu rol y suéltala para ocultarlo"
+              aria-describedby="impostor-card-help"
               [attr.aria-pressed]="cardRevealed()"
               (pointerdown)="revealCard($event)"
               (pointerup)="hideCard()"

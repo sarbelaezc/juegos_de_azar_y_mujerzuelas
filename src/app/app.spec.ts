@@ -22,6 +22,8 @@ describe('Home', () => {
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Elige un juego');
     expect(compiled.querySelectorAll('[data-testid="game-card"]')).toHaveLength(2);
+    expect(compiled.querySelectorAll('[data-testid="game-card"] h2')).toHaveLength(2);
+    expect(compiled.querySelector('h3')).toBeNull();
     const gameCards = compiled.querySelectorAll<HTMLAnchorElement>('[data-testid="game-card"]');
     expect(gameCards[0].getAttribute('href')).toBe('/charadas');
     expect(gameCards[1].getAttribute('href')).toBe('/impostor');
@@ -130,7 +132,7 @@ describe('Charadas game', () => {
     expect(compiled.querySelector('#next-word-help')?.textContent)
       .toContain('Ya puedes pasar a la siguiente palabra');
     const cardAnimationBeforeNext = compiled
-      .querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
+      .querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]')
       ?.classList.contains('word-change-a');
 
     card?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
@@ -144,10 +146,24 @@ describe('Charadas game', () => {
     nextButton?.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
+    expect(compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]')
       ?.classList.contains('word-change-a')).toBe(!cardAnimationBeforeNext);
     expect(compiled.querySelector('[aria-live="polite"]')?.textContent)
       .not.toBe(remainingBeforeReveal);
+  });
+
+  it('should keep the visible card text as its accessible name and describe how to use it', async () => {
+    const startButton = Array.from(compiled.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Empezar a jugar'));
+    startButton?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]');
+    expect(card).toBeTruthy();
+    expect(card?.hasAttribute('aria-label')).toBe(false);
+    const descriptionId = card?.getAttribute('aria-describedby') ?? '';
+    expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
   });
 
   it('should hide the word when the pointer interaction is cancelled', async () => {
@@ -178,7 +194,7 @@ describe('Charadas game', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const card = compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]');
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card-button"]');
     card?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     await fixture.whenStable();
     fixture.detectChanges();
@@ -521,6 +537,17 @@ describe('Impostor game', () => {
     expect(compiled.querySelector('input[id^="edit-player-"]')).toBeTruthy();
     expect(compiled.querySelector('ol[aria-label="Participantes en orden de turno"]')?.textContent)
       .toContain('Beto');
+  });
+
+  it('should keep the visible role card text as its accessible name and describe how to use it', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="impostor-card-button"]');
+    expect(card).toBeTruthy();
+    expect(card?.hasAttribute('aria-label')).toBe(false);
+    const descriptionId = card?.getAttribute('aria-describedby') ?? '';
+    expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
   });
 
   it('should show the active player and allow reordering during role review', async () => {
