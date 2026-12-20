@@ -6,6 +6,12 @@ import { Home } from './features/home/home';
 import { Impostor } from './features/impostor/impostor';
 import IMPOSTOR_WORDS from './features/impostor/impostor-words.json';
 
+function gameCardsHighlight(compiled: HTMLElement): boolean[] {
+  return Array.from(compiled.querySelectorAll('[data-testid="game-card"]')).map((card) =>
+    card.classList.contains('bg-amber-50'),
+  );
+}
+
 describe('Home', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -24,6 +30,8 @@ describe('Home', () => {
     expect(compiled.querySelectorAll('[data-testid="game-card"]')).toHaveLength(2);
     expect(compiled.querySelectorAll('[data-testid="game-card"] h2')).toHaveLength(2);
     expect(compiled.querySelector('h3')).toBeNull();
+    expect(compiled.textContent).toContain('02 juegos');
+    expect(gameCardsHighlight(compiled)).toEqual([true, false]);
     const gameCards = compiled.querySelectorAll<HTMLAnchorElement>('[data-testid="game-card"]');
     expect(gameCards[0].getAttribute('href')).toBe('/charadas');
     expect(gameCards[1].getAttribute('href')).toBe('/impostor');
