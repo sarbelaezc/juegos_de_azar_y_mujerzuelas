@@ -10,7 +10,7 @@ interface Player {
 interface SecretWord {
   word: string;
   category: string;
-  hint: string;
+  hints: Record<number, string>;
 }
 
 interface WordEntry {
@@ -89,6 +89,9 @@ export class Impostor {
     if (allImpostorsFound && onlyImpostorsLead) {
       return 'found';
     }
+    if (onlyImpostorsLead) {
+      return 'partial';
+    }
     if (leaders.some((leader) => this.impostorIds().includes(leader.id)) &&
       leaders.some((leader) => !this.impostorIds().includes(leader.id))) {
       return 'tie';
@@ -97,6 +100,7 @@ export class Impostor {
   });
 
   private nextPlayerId = 1;
+  private unusedWordIndexes: number[] = [];
 
   protected decreasePlayerCount(): void {
     this.playerCount.update((count) => Math.max(MIN_PLAYERS, count - 1));
@@ -259,9 +263,8 @@ export class Impostor {
         shuffledPlayers[index],
       ];
     }
-    const wordIndex = Math.floor(Math.random() * WORD_BANK.length);
-    const selectedWord = WORD_BANK[wordIndex];
-    const hintIndex = Math.floor(Math.random() * selectedWord.hints.length);
+    const selectedWord = WORD_BANK[this.drawWordIndex()];
+    const firstHintIndex = Math.floor(Math.random() * selectedWord.hints.length);
     const impostorIds = shuffledPlayers
       .slice(0, this.getImpostorCount(players.length))
       .map((player) => player.id);
@@ -269,7 +272,12 @@ export class Impostor {
     this.secretWord.set({
       word: selectedWord.word,
       category: selectedWord.category,
-      hint: selectedWord.hints[hintIndex],
+      hints: Object.fromEntries(
+        impostorIds.map((id, position) => [
+          id,
+          selectedWord.hints[(firstHintIndex + position) % selectedWord.hints.length],
+        ]),
+      ),
     });
     this.currentPlayerIndex.set(0);
     this.reviewedPlayerIds.set(new Set());
@@ -379,6 +387,20 @@ export class Impostor {
 
   protected isImpostor(player: Player): boolean {
     return this.impostorIds().includes(player.id);
+  }
+
+  protected hintFor(player: Player): string {
+    return this.secretWord()?.hints[player.id] ?? '';
+  }
+
+  private drawWordIndex(): number {
+    if (this.unusedWordIndexes.length === 0) {
+      this.unusedWordIndexes = WORD_BANK.map((_, index) => index);
+    }
+
+    const position = Math.floor(Math.random() * this.unusedWordIndexes.length);
+    const [wordIndex] = this.unusedWordIndexes.splice(position, 1);
+    return wordIndex;
   }
 
   private getImpostorCount(playerCount: number): number {

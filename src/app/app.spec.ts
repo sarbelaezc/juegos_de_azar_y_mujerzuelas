@@ -324,6 +324,13 @@ describe('Impostor game', () => {
     await clickButton('Revisar participantes');
   }
 
+  async function dealAllRoles(playerCount: number): Promise<void> {
+    for (let index = 0; index < playerCount; index += 1) {
+      await holdRoleCard();
+      await clickButton(index === playerCount - 1 ? 'Terminar reparto' : 'Siguiente participante');
+    }
+  }
+
   async function addVotes(name: string, count: number): Promise<void> {
     for (let index = 0; index < count; index += 1) {
       await clickButton(`Agregar un voto a ${name}`);
@@ -657,7 +664,8 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('3 / 3');
       await clickButton('Ver resultado');
 
-      expect(compiled.textContent).toContain('¡Encontraron a todos!');
+      expect(compiled.textContent).toContain('¡Encontraron al impostor!');
+      expect(compiled.textContent).not.toContain('Los impostores');
       expect(compiled.querySelector('li')?.textContent).toContain('Impostor');
       await clickButton('Revelar solución');
       expect(compiled.textContent).toContain('Aeropuerto');
@@ -730,6 +738,93 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('Los impostores eran');
       expect(compiled.textContent).toContain('Beto');
       expect(compiled.textContent).toContain('Cami');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+  it('should report a partial catch when only one of two impostors leads the vote', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Beto', 3);
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Atraparon a uno de los impostores');
+      expect(compiled.textContent).not.toContain('escap');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should use plural wording when two impostors escape', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Ana', 3);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Los impostores escaparon');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should give each of two impostors a different hint', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      const hints: string[] = [];
+      for (let index = 0; index < 7; index += 1) {
+        await holdRoleCard();
+        const hint = compiled.querySelector('[data-testid="impostor-hint"]')?.textContent?.trim();
+        if (hint) {
+          hints.push(hint);
+        }
+        await clickButton(index === 6 ? 'Terminar reparto' : 'Siguiente participante');
+      }
+
+      expect(hints).toHaveLength(2);
+      expect(new Set(hints).size).toBe(2);
+      expect(hints.every((hint) => IMPOSTOR_WORDS.Lugares[0].hints.includes(hint))).toBe(true);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should not repeat the secret word in the next round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      const secretWords: string[] = [];
+      for (let round = 0; round < 2; round += 1) {
+        await clickButton(round === 0 ? 'Repartir roles' : 'Nueva ronda');
+        await holdRoleCard();
+        secretWords.push(
+          compiled.querySelector('[data-testid="secret-word"]')?.textContent?.trim() ?? '',
+        );
+        await releaseRoleCard();
+        await clickButton('Siguiente participante');
+        await dealAllRoles(2);
+        await clickButton('Iniciar votación');
+        await addVotes('Ana', 1);
+        await clickButton('Ver resultado');
+      }
+
+      expect(secretWords[0]).toBe('Aeropuerto');
+      expect(secretWords[1]).toBeTruthy();
+      expect(secretWords[1]).not.toBe(secretWords[0]);
     } finally {
       randomSpy.mockRestore();
     }

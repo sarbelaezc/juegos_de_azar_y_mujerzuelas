@@ -129,7 +129,8 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
   agregar o eliminar participantes, respetando el mínimo y máximo.
 - Cada ronda asigna al azar una palabra del banco categorizado, los impostores y una pista para
-  cada impostor. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
+  cada impostor. Con dos impostores, cada uno recibe una pista distinta de la misma palabra. Las
+  palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
   breves y distintas (máximo cinco palabras) por palabra; deben sugerir asociaciones sin definir
   directamente la respuesta ni repetir una pista genérica.
 - Los roles se revisan en privado pasando un mismo dispositivo, de uno en uno. La tarjeta revela
@@ -144,11 +145,13 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
 - Tras el reparto, el grupo puede debatir y pasar a una votación pública por participante.
   Deben permitirse entre cero y tantos votos por persona como jugadores haya, el total no puede
   superar el número de participantes y no se puede finalizar una votación vacía.
-- Los resultados deben resaltar quién era realmente impostor, contemplar empates y permitir
-  revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
+- Los resultados deben resaltar quién era realmente impostor, contemplar empates, distinguir
+  cuando se atrapa solo a uno de dos impostores, usar singular o plural según la cantidad de
+  impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
 - Al cambiar estas reglas, actualizar las pruebas en `src/app/app.spec.ts` para cubrir límites
   de participantes, nombres duplicados, asignación de roles, pista, privacidad y ocultamiento,
-  reordenamiento, eliminación, suma y resta de votos, empates y resultados con uno o dos impostores.
+  reordenamiento, eliminación, suma y resta de votos, empates, resultados con uno o dos impostores
+  (incluida la captura parcial), pistas distintas por impostor y palabras sin repetición entre rondas.
 
 ## Contribuir
 

@@ -274,7 +274,7 @@
                         {{ secretWord()?.category }}
                       </p>
                       <p data-testid="impostor-hint" class="mb-2 text-sm text-red-800">
-                        {{ secretWord()?.hint }}
+                        {{ hintFor(player) }}
                       </p>
                       <p class="mb-0 text-sm text-red-800">No conoces la palabra. Escucha las pistas y trata de descubrirla.</p>
                     } @else {
@@ -438,14 +438,27 @@
         <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
           <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación completada</p>
           @if (votingOutcome() === 'found') {
-            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">¡Encontraron a todos!</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">Los impostores recibieron los votos más altos.</p>
+            @if (impostorCount() === 1) {
+              <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">¡Encontraron al impostor!</h2>
+              <p class="mb-5 text-sm leading-6 text-muted">El impostor recibió la mayor cantidad de votos.</p>
+            } @else {
+              <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">¡Encontraron a todos!</h2>
+              <p class="mb-5 text-sm leading-6 text-muted">Los impostores recibieron los votos más altos.</p>
+            }
+          } @else if (votingOutcome() === 'partial') {
+            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">Atraparon a uno de los impostores</h2>
+            <p class="mb-5 text-sm leading-6 text-muted">Uno recibió la mayor cantidad de votos, pero el otro pasó desapercibido.</p>
           } @else if (votingOutcome() === 'tie') {
             <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">La votación quedó empatada</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">No hubo un acuerdo claro para identificar a todos los impostores.</p>
-          } @else {
+            <p class="mb-5 text-sm leading-6 text-muted">
+              No hubo un acuerdo claro para identificar {{ impostorCount() === 1 ? 'al impostor' : 'a todos los impostores' }}.
+            </p>
+          } @else if (impostorCount() === 1) {
             <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">El impostor escapó</h2>
-            <p class="mb-5 text-sm leading-6 text-muted">El grupo no identificó a todos los impostores.</p>
+            <p class="mb-5 text-sm leading-6 text-muted">El grupo no identificó al impostor.</p>
+          } @else {
+            <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">Los impostores escaparon</h2>
+            <p class="mb-5 text-sm leading-6 text-muted">El grupo no identificó a ninguno de los impostores.</p>
           }
 
           <ol class="mb-6 space-y-2" aria-label="Votos recibidos por participante">
