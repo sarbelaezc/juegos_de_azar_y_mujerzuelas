@@ -19,6 +19,12 @@ interface WordEntry {
 }
 
 type GameStage = 'count' | 'names' | 'players' | 'reveal' | 'discussion' | 'voting' | 'results';
+type VotingOutcome = 'found' | 'partial' | 'tie' | 'escaped';
+
+interface ResultSummary {
+  title: string;
+  description: string;
+}
 
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 12;
@@ -79,7 +85,7 @@ export class Impostor {
     const highestVoteCount = Math.max(0, ...tally.map((entry) => entry.votes));
     return tally.filter((entry) => entry.votes === highestVoteCount);
   });
-  protected readonly votingOutcome = computed(() => {
+  protected readonly votingOutcome = computed<VotingOutcome>(() => {
     const leaders = this.voteLeaders();
     const allImpostorsFound = this.impostorIds().every((id) =>
       leaders.some((leader) => leader.id === id),
@@ -98,9 +104,12 @@ export class Impostor {
     }
     return 'escaped';
   });
+  protected readonly resultSummary = computed(() =>
+    this.describeOutcome(this.votingOutcome(), this.impostorIds().length > 1),
+  );
 
   private nextPlayerId = 1;
-  private unusedWordIndexes: number[] = [];
+  private readonly unusedWordIndexes = signal<readonly number[]>([]);
 
   protected decreasePlayerCount(): void {
     this.playerCount.update((count) => Math.max(MIN_PLAYERS, count - 1));
@@ -394,13 +403,47 @@ export class Impostor {
   }
 
   private drawWordIndex(): number {
-    if (this.unusedWordIndexes.length === 0) {
-      this.unusedWordIndexes = WORD_BANK.map((_, index) => index);
-    }
+    const available =
+      this.unusedWordIndexes().length > 0
+        ? this.unusedWordIndexes()
+        : WORD_BANK.map((_, index) => index);
+    const position = Math.floor(Math.random() * available.length);
+    this.unusedWordIndexes.set(available.filter((_, index) => index !== position));
+    return available[position];
+  }
 
-    const position = Math.floor(Math.random() * this.unusedWordIndexes.length);
-    const [wordIndex] = this.unusedWordIndexes.splice(position, 1);
-    return wordIndex;
+  private describeOutcome(outcome: VotingOutcome, twoImpostors: boolean): ResultSummary {
+    switch (outcome) {
+      case 'found':
+        return twoImpostors
+          ? {
+              title: '¡Encontraron a todos!',
+              description: 'Los impostores recibieron los votos más altos.',
+            }
+          : {
+              title: '¡Encontraron al impostor!',
+              description: 'El impostor recibió la mayor cantidad de votos.',
+            };
+      case 'partial':
+        return {
+          title: 'Atraparon a uno de los impostores',
+          description: 'Uno recibió la mayor cantidad de votos, pero el otro pasó desapercibido.',
+        };
+      case 'tie':
+        return {
+          title: 'La votación quedó empatada',
+          description: twoImpostors
+            ? 'No hubo un acuerdo claro para identificar a todos los impostores.'
+            : 'No hubo un acuerdo claro para identificar al impostor.',
+        };
+      case 'escaped':
+        return twoImpostors
+          ? {
+              title: 'Los impostores escaparon',
+              description: 'El grupo no identificó a ninguno de los impostores.',
+            }
+          : { title: 'El impostor escapó', description: 'El grupo no identificó al impostor.' };
+    }
   }
 
   private getImpostorCount(playerCount: number): number {
