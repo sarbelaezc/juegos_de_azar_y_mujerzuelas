@@ -113,8 +113,9 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
 - **Jugar de nuevo** mezcla y reinicia el banco completo de la dificultad actual; **Cambiar
   dificultad** permite volver a elegir el nivel y comenzar una nueva partida.
 - Los bancos de `charades-words.json` deben contener palabras únicas dentro de cada dificultad.
-  Las consignas deben ser breves (máximo tres palabras) y fáciles de representar, evitando
-  situaciones narradas o refranes. Al añadir o modificar estas reglas, actualizar las pruebas de
+  Las consignas deben ser breves (máximo seis palabras) y fáciles de representar. Fácil e
+  intermedio usan palabras o frases cortas; difícil puede incluir refranes y expresiones
+  conocidas. Al añadir o modificar estas reglas, actualizar las pruebas de
   `src/app/app.spec.ts`, que cubren el banco, el revelado, la cancelación, el uso de teclado, la
   ausencia de repeticiones y el reinicio.
 
