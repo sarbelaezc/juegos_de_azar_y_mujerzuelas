@@ -191,6 +191,13 @@ El archivo [`netlify.toml`](netlify.toml) configura el comando `npm run build`, 
 al abrirse o recargarse directamente. La aplicación no necesita backend, funciones, plugins ni
 variables secretas.
 
+También define cabeceras de seguridad para todo el sitio (Content-Security-Policy,
+`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`). La CSP
+solo permite scripts propios del sitio, por eso `angular.json` desactiva `inlineCritical`: esa
+optimización carga el CSS con un manejador `onload` en línea que la CSP bloquearía y dejaría la
+página sin estilos. Si se agregan recursos externos (fuentes, imágenes o analítica), hay que
+ampliar la CSP en `netlify.toml`.
+
 ### Sitio publicado
 
 - [Abrir Juegos de reunión](https://pa-parchar.netlify.app/)
