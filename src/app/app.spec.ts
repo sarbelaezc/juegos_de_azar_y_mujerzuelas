@@ -541,6 +541,43 @@ describe('Impostor game', () => {
     }
   });
 
+  it('should let every participant review their role exactly once after reordering mid-round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      const reviewers: string[] = [];
+      const currentName = () =>
+        compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim() ?? '';
+
+      reviewers.push(currentName());
+      await clickButton('Siguiente participante');
+      expect(currentName()).toBe('Beto');
+
+      compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Cami hacia arriba"]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(currentName()).toBe('Beto');
+      expect(compiled.textContent).toContain('Jugador 2 de 3');
+      expect(compiled.textContent).toContain('Siguiente participante');
+      expect(compiled.textContent).not.toContain('Terminar reparto');
+
+      for (let step = 0; step < 5 && !compiled.textContent?.includes('¡A debatir!'); step += 1) {
+        reviewers.push(currentName());
+        await clickButton(
+          compiled.textContent?.includes('Terminar reparto') ? 'Terminar reparto' : 'Siguiente participante',
+        );
+      }
+
+      expect(compiled.textContent).toContain('¡A debatir!');
+      expect([...reviewers].sort()).toEqual(['Ana', 'Beto', 'Cami']);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
   it('should restart role assignment when a participant is removed mid-round', async () => {
     const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
 

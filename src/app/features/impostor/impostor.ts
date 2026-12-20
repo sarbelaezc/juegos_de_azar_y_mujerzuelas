@@ -51,6 +51,9 @@ export class Impostor {
   protected readonly answerRevealed = signal(false);
   protected readonly secretWord = signal<SecretWord | null>(null);
   protected readonly impostorIds = signal<number[]>([]);
+  private readonly reviewedPlayerIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly reviewTurn = computed(() => this.reviewedPlayerIds().size + 1);
+  protected readonly isLastReview = computed(() => this.reviewTurn() >= this.players().length);
   protected readonly currentPlayer = computed(
     () => this.players()[this.currentPlayerIndex()] ?? null,
   );
@@ -269,6 +272,7 @@ export class Impostor {
       hint: selectedWord.hints[hintIndex],
     });
     this.currentPlayerIndex.set(0);
+    this.reviewedPlayerIds.set(new Set());
     this.cardRevealed.set(false);
     this.answerRevealed.set(false);
     this.votes.set({});
@@ -308,8 +312,15 @@ export class Impostor {
 
   protected passToNextPlayer(): void {
     this.cardRevealed.set(false);
-    const nextIndex = this.currentPlayerIndex() + 1;
-    if (nextIndex >= this.players().length) {
+    const currentPlayerId = this.currentPlayer()?.id;
+    const reviewed = new Set(this.reviewedPlayerIds());
+    if (currentPlayerId !== undefined) {
+      reviewed.add(currentPlayerId);
+    }
+    this.reviewedPlayerIds.set(reviewed);
+
+    const nextIndex = this.players().findIndex((player) => !reviewed.has(player.id));
+    if (nextIndex === -1) {
       this.stage.set('discussion');
       return;
     }

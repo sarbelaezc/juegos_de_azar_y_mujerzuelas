@@ -135,7 +135,9 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   el rol mientras se mantiene presionada y lo oculta al soltarla o cancelar la interacción; debe
   funcionar con puntero y teclado. Los jugadores normales reciben la palabra secreta y cada
   impostor recibe su pista, sin revelar la palabra.
-- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar. Si
+- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar.
+  Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
+  su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
   se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
   nuevo antes de continuar.
 - Tras el reparto, el grupo puede debatir y pasar a una votación pública por participante.
