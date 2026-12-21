@@ -71,7 +71,10 @@ npm test
     │   ├── features/
     │   │   ├── home/                 # Portada, catálogo de juegos y sus pruebas
     │   │   ├── charadas/             # Juego, banco por dificultad y pruebas
-    │   │   └── impostor/             # Participantes, reparto, votación, resultados y pruebas
+    │   │   └── impostor/             # Juego de Impostor y sus pruebas
+    │   │       ├── impostor-game.ts      # Estado y reglas de la partida (servicio)
+    │   │       └── stages/               # Una pantalla por etapa: configuración, participantes,
+    │   │                                 # reparto, debate, votación y resultados
     │   └── shared/
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       └── site-header/          # Encabezado compartido
