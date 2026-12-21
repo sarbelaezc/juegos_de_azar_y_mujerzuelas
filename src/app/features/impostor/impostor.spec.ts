@@ -359,6 +359,21 @@ describe('Impostor game', () => {
     expect(compiled.querySelectorAll('ol li')).toHaveLength(3);
   });
 
+  it('should never give a new participant a name already in use', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('+ Agregar jugador');
+    await clickButton('Cancelar edición');
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Eliminar a Ana"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await clickButton('+ Agregar jugador');
+    await clickButton('Cancelar edición');
+
+    const names = participantNames().map((item) => item.replace(/^\d+\s*/, '').split(/[↑↓]/)[0].trim());
+    expect(names).toHaveLength(4);
+    expect(new Set(names.map((name) => name.toLowerCase())).size).toBe(4);
+  });
+
   it('should reject a duplicate name when editing a participant', async () => {
     await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
     compiled.querySelector<HTMLButtonElement>('button[aria-label="Editar a Beto"]')?.click();

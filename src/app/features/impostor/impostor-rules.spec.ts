@@ -1,6 +1,7 @@
 import { sequenceRandom } from '../../../testing/sequence-random';
 import {
   dealRound,
+  defaultPlayerName,
   describeOutcome,
   impostorCountFor,
   invalidNameIndexes,
@@ -85,5 +86,21 @@ describe('parseSavedNames', () => {
     expect(parseSavedNames(['Ana', 'Beto'])).toBeNull();
     expect(parseSavedNames('Ana')).toBeNull();
     expect(parseSavedNames(null)).toBeNull();
+  });
+});
+
+describe('defaultPlayerName', () => {
+  it('should number the new participant after the current ones', () => {
+    expect(defaultPlayerName(players)).toBe('Jugador 4');
+  });
+
+  it('should skip numbers already used, ignoring case and spaces', () => {
+    const withDefaults = [
+      { id: 1, name: 'Beto' },
+      { id: 2, name: 'Cami' },
+      { id: 3, name: ' jugador 4 ' },
+    ];
+
+    expect(defaultPlayerName(withDefaults)).toBe('Jugador 5');
   });
 });

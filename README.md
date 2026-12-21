@@ -226,7 +226,9 @@ backend.
   válidos, se ignoran.
 - Antes de repartir roles, todos los participantes deben tener un nombre no vacío y único
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
-  agregar o eliminar participantes, respetando el mínimo y máximo.
+  agregar o eliminar participantes, respetando el mínimo y máximo. Un participante agregado
+  recibe un nombre provisional ("Jugador N") que nunca repite uno en uso, y no se pueden repartir
+  roles mientras haya nombres repetidos.
 - Cada ronda asigna al azar una palabra del banco categorizado, los impostores y una pista para
   cada impostor. Con dos impostores, cada uno recibe una pista distinta de la misma palabra. Las
   palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
