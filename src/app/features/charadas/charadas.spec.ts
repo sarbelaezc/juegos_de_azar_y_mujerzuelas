@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Charadas } from './charadas';
 import { CHARADES_WORDS } from './charades-words';
+import { installFakeWakeLock } from '../../../testing/fake-wake-lock';
 
 describe('Charadas page', () => {
   it('should render the Charadas page', async () => {
@@ -163,6 +164,30 @@ describe('Charadas game', () => {
     const prompts = Object.values(CHARADES_WORDS).flat().map(normalize);
 
     expect(new Set(prompts).size).toBe(prompts.length);
+  });
+
+  it('should keep the screen awake only while a game is in progress', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      expect(wakeLock.isHeld()).toBe(false);
+      const startButton = Array.from(compiled.querySelectorAll('button'))
+        .find((button) => button.textContent?.includes('Empezar a jugar'));
+      startButton?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(wakeLock.request).toHaveBeenCalledWith('screen');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      const changeDifficulty = Array.from(compiled.querySelectorAll('button'))
+        .find((button) => button.textContent?.includes('Cambiar dificultad'));
+      changeDifficulty?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
   });
 
   it('should update the selected difficulty and word bank size', async () => {

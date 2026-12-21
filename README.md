@@ -77,6 +77,7 @@ npm test
     │   │                                 # reparto, debate, votación y resultados
     │   └── shared/
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
+    │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
     │       └── site-header/          # Encabezado compartido
     ├── index.html
     ├── main.ts
@@ -117,6 +118,8 @@ backend.
 - El botón **Siguiente palabra** solo se habilita después de revelar la palabra actual al menos
   una vez. Después puede ocultarse al soltarla y avanzar sin mostrarla de nuevo; no debe
   introducir repeticiones. Al agotarse el banco, se informa que la partida terminó.
+- Mientras hay una partida en curso, la pantalla se mantiene encendida (Wake Lock API) y se
+  libera al volver a elegir dificultad o salir. En navegadores sin soporte no hace nada.
 - **Jugar de nuevo** mezcla y reinicia el banco completo de la dificultad actual; **Cambiar
   dificultad** permite volver a elegir el nivel y comenzar una nueva partida.
 - Los bancos de `charades-words.json` deben contener palabras únicas dentro de cada dificultad.
@@ -153,6 +156,9 @@ backend.
   su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
   se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
   nuevo antes de continuar.
+- Desde el reparto de roles hasta los resultados, la pantalla se mantiene encendida (Wake Lock
+  API) para que no se apague mientras el dispositivo pasa de mano en mano; se libera al volver a
+  los participantes o salir del juego.
 - Tras el reparto, el grupo puede debatir y pasar a una votación pública por participante.
   Deben permitirse entre cero y tantos votos por persona como jugadores haya, el total no puede
   superar el número de participantes y no se puede finalizar una votación vacía.

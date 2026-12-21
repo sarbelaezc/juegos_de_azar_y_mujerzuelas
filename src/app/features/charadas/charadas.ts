@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CHARADES_WORDS, CharadesDifficulty } from './charades-words';
 import { HoldToReveal } from '../../shared/hold-to-reveal/hold-to-reveal';
+import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 
 const DIFFICULTIES: readonly CharadesDifficulty[] = ['facil', 'intermedio', 'dificil'];
@@ -31,6 +32,10 @@ export class Charadas {
   protected readonly wordsLeft = signal<string[]>([]);
   protected readonly remainingCount = computed(() => this.wordsLeft().length);
   protected readonly bankSize = computed(() => CHARADES_WORDS[this.difficulty()].length);
+
+  constructor() {
+    inject(ScreenWakeLock).keepAwakeWhile(() => this.started());
+  }
 
   protected setDifficulty(value: string): void {
     if (!DIFFICULTIES.includes(value as CharadesDifficulty)) {

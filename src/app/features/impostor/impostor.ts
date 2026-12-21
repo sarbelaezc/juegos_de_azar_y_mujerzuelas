@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import { ImpostorGame } from './impostor-game';
 import { ImpostorDiscussion } from './stages/discussion/impostor-discussion';
@@ -25,4 +26,9 @@ import { ImpostorVoting } from './stages/voting/impostor-voting';
 })
 export class Impostor {
   protected readonly game = inject(ImpostorGame);
+
+  constructor() {
+    const setupStages = new Set(['count', 'names', 'players']);
+    inject(ScreenWakeLock).keepAwakeWhile(() => !setupStages.has(this.game.stage()));
+  }
 }

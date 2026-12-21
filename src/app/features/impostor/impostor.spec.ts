@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Impostor } from './impostor';
 import IMPOSTOR_WORDS from './impostor-words.json';
+import { installFakeWakeLock } from '../../../testing/fake-wake-lock';
 
 beforeEach(() => localStorage.clear());
 
@@ -152,6 +153,46 @@ describe('Impostor game', () => {
     await reloadPage();
 
     expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+  });
+
+  it('should keep the screen awake from dealing roles until the results', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      expect(wakeLock.isHeld()).toBe(false);
+
+      await clickButton('Repartir roles');
+      expect(wakeLock.request).toHaveBeenCalledWith('screen');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await dealAllRoles(3);
+      await clickButton('Iniciar votación');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+      await clickButton('Editar participantes');
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
+  });
+
+  it('should release the screen when leaving the game', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      fixture.destroy();
+      await Promise.resolve();
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
   });
 
   it('should ask for player count before names', async () => {
