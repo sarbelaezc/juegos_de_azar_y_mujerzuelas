@@ -11,7 +11,7 @@
       "word": "Acuario",
       "hints": [
         "Luz azulada",
-        "Ventanas hacia otro mundo"
+        "Paseo entre tanques"
       ]
     },
     {
@@ -52,7 +52,7 @@
     {
       "word": "Museo",
       "hints": [
-        "Marcas del tiempo",
+        "Prohibido tocar",
         "Vitrinas cuidadas"
       ]
     },
@@ -76,7 +76,7 @@
       "word": "Submarino",
       "hints": [
         "Silencio profundo",
-        "Periscopio al cielo"
+        "Bajo la superficie"
       ]
     },
     {
@@ -103,7 +103,7 @@
     {
       "word": "Helicóptero",
       "hints": [
-        "Aspas en movimiento",
+        "Rescate desde arriba",
         "Vuelo casi quieto"
       ]
     },
@@ -113,13 +113,27 @@
         "Curvas y casco",
         "Rugido del motor"
       ]
+    },
+    {
+      "word": "Avión",
+      "hints": [
+        "Turbulencia inesperada",
+        "Ventanilla con nubes"
+      ]
+    },
+    {
+      "word": "Taxi",
+      "hints": [
+        "Tarifa por recorrido",
+        "Conductor y asiento trasero"
+      ]
     }
   ],
   "Naturaleza": [
     {
       "word": "Desierto",
       "hints": [
-        "Dunas bajo el sol",
+        "Sed y calor",
         "Huellas que se borran"
       ]
     },
@@ -148,14 +162,28 @@
       "word": "Cascada",
       "hints": [
         "Ruido entre rocas",
-        "Agua en caída"
+        "Neblina fresca"
       ]
     },
     {
       "word": "Arcoíris",
       "hints": [
-        "Colores tras la lluvia",
-        "Arco en las nubes"
+        "Aparece y se esfuma",
+        "Todos miran hacia arriba"
+      ]
+    },
+    {
+      "word": "Selva",
+      "hints": [
+        "Humedad y lianas",
+        "Sonidos sin descanso"
+      ]
+    },
+    {
+      "word": "Playa",
+      "hints": [
+        "Arena en los pies",
+        "Toalla y sombrilla"
       ]
     }
   ],
@@ -182,7 +210,7 @@
       ]
     },
     {
-      "word": "Pescar",
+      "word": "Pesca",
       "hints": [
         "Silencio junto al agua",
         "Paciencia y anzuelos"
@@ -196,10 +224,24 @@
       ]
     },
     {
-      "word": "Patinar",
+      "word": "Patinaje",
       "hints": [
         "Ruedas bajo los pies",
         "Equilibrio en movimiento"
+      ]
+    },
+    {
+      "word": "Picnic",
+      "hints": [
+        "Mantel sobre el pasto",
+        "Comida al aire libre"
+      ]
+    },
+    {
+      "word": "Senderismo",
+      "hints": [
+        "Botas con barro",
+        "Mapa de rutas"
       ]
     }
   ],
@@ -207,15 +249,15 @@
     {
       "word": "Cumpleaños",
       "hints": [
-        "Velas encendidas",
-        "Un deseo en voz baja"
+        "Invitados con regalos",
+        "Canción para una persona"
       ]
     },
     {
       "word": "Boda",
       "hints": [
-        "Dos anillos brillan",
-        "Pasos hacia el altar"
+        "Vestidos de gala",
+        "Promesas frente a todos"
       ]
     },
     {
@@ -228,22 +270,36 @@
     {
       "word": "Año Nuevo",
       "hints": [
-        "Doce campanadas",
+        "Cuenta regresiva",
         "Brindis de medianoche"
       ]
     },
     {
       "word": "Graduación",
       "hints": [
-        "Birrete en el aire",
+        "Fotos con la familia",
         "Una etapa se cierra"
       ]
     },
     {
       "word": "Aniversario",
       "hints": [
-        "Una fecha compartida",
+        "Celebrar los años juntos",
         "Recuerdos que regresan"
+      ]
+    },
+    {
+      "word": "Navidad",
+      "hints": [
+        "Luces en el balcón",
+        "Cena en diciembre"
+      ]
+    },
+    {
+      "word": "Bautizo",
+      "hints": [
+        "Ropa blanca y padrinos",
+        "Ceremonia para un bebé"
       ]
     }
   ],
@@ -286,8 +342,22 @@
     {
       "word": "Elecciones",
       "hints": [
-        "Urnas y papeletas",
+        "Filas un domingo",
         "Una decisión colectiva"
+      ]
+    },
+    {
+      "word": "Subasta",
+      "hints": [
+        "Paleta en alto",
+        "Martillazo final"
+      ]
+    },
+    {
+      "word": "Conferencia",
+      "hints": [
+        "Escenario y diapositivas",
+        "Preguntas al final"
       ]
     }
   ],
@@ -302,7 +372,7 @@
     {
       "word": "Brújula",
       "hints": [
-        "Norte marcado",
+        "Para no perderse",
         "Aguja inquieta"
       ]
     },
@@ -333,6 +403,20 @@
         "Vapor y reflejos",
         "Un gesto duplicado"
       ]
+    },
+    {
+      "word": "Linterna",
+      "hints": [
+        "Haz en la oscuridad",
+        "Pilas para un apagón"
+      ]
+    },
+    {
+      "word": "Tijeras",
+      "hints": [
+        "Dos hojas afiladas",
+        "Cortar sin cuchillo"
+      ]
     }
   ],
   "Comida": [
@@ -354,14 +438,14 @@
       "word": "Tacos",
       "hints": [
         "Salsa en los dedos",
-        "Tortilla doblada"
+        "Relleno al gusto"
       ]
     },
     {
       "word": "Palomitas",
       "hints": [
         "Crujidos en la oscuridad",
-        "Maíz que estalla"
+        "Sal o caramelo"
       ]
     },
     {
@@ -376,6 +460,20 @@
       "hints": [
         "Semillas en verano",
         "Rodajas para compartir"
+      ]
+    },
+    {
+      "word": "Hamburguesa",
+      "hints": [
+        "Pan con capas",
+        "Papas a un lado"
+      ]
+    },
+    {
+      "word": "Empanada",
+      "hints": [
+        "Masa frita rellena",
+        "Ají para acompañar"
       ]
     }
   ],
@@ -421,6 +519,20 @@
         "Delantal manchado",
         "Fuego bajo una olla"
       ]
+    },
+    {
+      "word": "Piloto",
+      "hints": [
+        "Cabina y uniforme",
+        "Despegues diarios"
+      ]
+    },
+    {
+      "word": "Peluquero",
+      "hints": [
+        "Secador en la mano",
+        "Cortes a la moda"
+      ]
     }
   ],
   "Animales": [
@@ -449,14 +561,14 @@
       "word": "Pulpo",
       "hints": [
         "Tinta en el agua",
-        "Ocho brazos inquietos"
+        "Se esconde entre rocas"
       ]
     },
     {
       "word": "Canguro",
       "hints": [
         "Saltos en campo abierto",
-        "Bolsa para una cría"
+        "Patas traseras fuertes"
       ]
     },
     {
@@ -464,6 +576,20 @@
       "hints": [
         "Paso sin prisa",
         "Caparazón bajo el sol"
+      ]
+    },
+    {
+      "word": "Búho",
+      "hints": [
+        "Ojos en la noche",
+        "Gira la cabeza"
+      ]
+    },
+    {
+      "word": "Delfín",
+      "hints": [
+        "Saltos en el mar",
+        "Silbidos inteligentes"
       ]
     }
   ],
@@ -485,7 +611,7 @@
     {
       "word": "Baloncesto",
       "hints": [
-        "Aro en altura",
+        "Cancha bajo techo",
         "Rebote entre gigantes"
       ]
     },
@@ -500,7 +626,7 @@
       "word": "Boxeo",
       "hints": [
         "Campana y esquinas",
-        "Pasos alrededor del ring"
+        "Defensa con los brazos"
       ]
     },
     {
@@ -508,6 +634,20 @@
       "hints": [
         "Agarres diminutos",
         "Altura bajo los pies"
+      ]
+    },
+    {
+      "word": "Golf",
+      "hints": [
+        "Hoyos en el pasto",
+        "Silencio antes del golpe"
+      ]
+    },
+    {
+      "word": "Voleibol",
+      "hints": [
+        "Saques por encima",
+        "Bloqueos en la red"
       ]
     }
   ],
@@ -543,15 +683,29 @@
     {
       "word": "Karaoke",
       "hints": [
-        "Micrófono compartido",
-        "Letra que va pasando"
+        "Desafinar sin vergüenza",
+        "Canción elegida por turnos"
       ]
     },
     {
       "word": "Magia",
       "hints": [
-        "Un gesto inesperado",
+        "Nada en las manos",
         "Aplausos con sorpresa"
+      ]
+    },
+    {
+      "word": "Circo",
+      "hints": [
+        "Carpa y trapecio",
+        "Redoble antes del salto"
+      ]
+    },
+    {
+      "word": "Juegos de mesa",
+      "hints": [
+        "Dados y fichas",
+        "Esperar tu turno"
       ]
     }
   ],
@@ -574,7 +728,7 @@
       "word": "Lavadora",
       "hints": [
         "Giro tras la puerta",
-        "Ropa dando vueltas"
+        "Ruido de los domingos"
       ]
     },
     {
@@ -596,6 +750,20 @@
       "hints": [
         "Peldaños en vertical",
         "Subida paso a paso"
+      ]
+    },
+    {
+      "word": "Ducha",
+      "hints": [
+        "Agua tibia temprano",
+        "Cortina y azulejos"
+      ]
+    },
+    {
+      "word": "Sofá",
+      "hints": [
+        "Cojines y control remoto",
+        "Visitas sentadas"
       ]
     }
   ]

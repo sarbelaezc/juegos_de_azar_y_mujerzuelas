@@ -1,0 +1,127 @@
+@if (game.currentPlayer(); as player) {
+  <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-8">
+    <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">
+        Jugador {{ game.reviewTurn() }} de {{ game.players().length }}
+      </span>
+      <span data-testid="current-player-name" class="max-w-full break-words text-sm font-semibold text-ink sm:text-right">{{ player.name }}</span>
+    </div>
+
+    <p id="impostor-card-help" class="sr-only">
+      Mantén presionada la tarjeta para ver tu rol y suéltala para ocultarlo.
+    </p>
+    <button
+      data-testid="impostor-card-button"
+      appHoldToReveal
+      class="flip-card my-10 w-full text-center"
+      type="button"
+      aria-describedby="impostor-card-help"
+      [attr.aria-pressed]="game.cardRevealed()"
+      (holdStart)="game.revealCard()"
+      (holdEnd)="game.hideCard()"
+    >
+      <div
+        class="flip-card-inner"
+        [class.is-flipped]="game.cardRevealed()"
+        data-testid="impostor-card"
+      >
+        <div
+          class="flip-card-face flip-card-front rounded-2xl border border-dashed border-line-strong bg-page px-5 py-10"
+          [attr.aria-hidden]="game.cardRevealed()"
+        >
+          <h2 class="mb-2 font-display text-3xl font-medium text-ink">Pasa el dispositivo</h2>
+          <p class="mb-0 break-words text-sm leading-6 text-muted">
+            Asegúrense de que solo {{ player.name }} pueda ver la pantalla.
+          </p>
+        </div>
+        <div
+          class="flip-card-face flip-card-back rounded-2xl p-6"
+          [class.bg-red-50]="game.isImpostor(player)"
+          [class.bg-amber-50]="!game.isImpostor(player)"
+          [attr.aria-hidden]="!game.cardRevealed()"
+        >
+          @if (game.cardRevealed()) {
+            @if (game.isImpostor(player)) {
+              <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-red-700">Tu rol</p>
+              <h2 class="mb-3 font-display text-4xl font-medium text-red-800 sm:text-5xl">Eres el impostor</h2>
+              <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-red-700">Tu pista</p>
+              <p data-testid="impostor-category" class="mb-1 font-display text-2xl font-medium text-red-900">
+                {{ game.secretWord()?.category }}
+              </p>
+              <p data-testid="impostor-hint" class="mb-2 text-sm text-red-800">
+                {{ game.hintFor(player) }}
+              </p>
+              <p class="mb-0 text-sm text-red-800">No conoces la palabra. Escucha las pistas y trata de descubrirla.</p>
+            } @else {
+              <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">La palabra secreta</p>
+              <h2 data-testid="secret-word" class="mb-0 break-words font-display text-4xl font-medium text-ink sm:text-5xl">
+                {{ game.secretWord()?.word }}
+              </h2>
+            }
+          }
+        </div>
+      </div>
+    </button>
+    <button
+      class="min-h-12 w-full rounded-xl bg-accent-dark px-5 py-3.5 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.passToNextPlayer()"
+    >
+      {{ game.isLastReview() ? 'Terminar reparto' : 'Siguiente participante' }}
+    </button>
+  </div>
+
+  <section class="mt-4 rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="reveal-order-title">
+    <h2 id="reveal-order-title" class="mb-1 text-base font-bold text-ink">Orden de revisión</h2>
+    <p class="mb-4 text-sm text-muted">La persona resaltada está revisando su palabra o rol.</p>
+    <ol class="space-y-2">
+      @for (participant of game.players(); track participant.id; let index = $index) {
+        <li
+          class="grid min-h-12 grid-cols-1 gap-2 rounded-xl border p-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+          [class.border-accent-dark]="participant.id === player.id"
+          [class.bg-amber-50]="participant.id === player.id"
+          [class.border-line]="participant.id !== player.id"
+          [class.bg-white]="participant.id !== player.id"
+          [attr.aria-current]="participant.id === player.id ? 'step' : null"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="w-7 shrink-0 text-center text-xs font-bold tabular-nums text-muted">{{ index + 1 }}</span>
+            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{{ participant.name }}</span>
+            @if (participant.id === player.id) {
+              <span class="shrink-0 text-xs font-bold text-accent-dark">Revisando</span>
+            }
+          </div>
+          <div class="flex items-center justify-end gap-1">
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-page focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Mover a ' + participant.name + ' hacia arriba'"
+              [disabled]="index === 0"
+              (click)="game.movePlayer(index, -1)"
+            >
+              <span aria-hidden="true">↑</span>
+            </button>
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-page focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Mover a ' + participant.name + ' hacia abajo'"
+              [disabled]="index === game.players().length - 1"
+              (click)="game.movePlayer(index, 1)"
+            >
+              <span aria-hidden="true">↓</span>
+            </button>
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Eliminar a ' + participant.name"
+              [disabled]="game.players().length <= game.minPlayers"
+              (click)="game.removePlayer(participant.id)"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+}

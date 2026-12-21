@@ -1,0 +1,58 @@
+<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
+  <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación</p>
+  <h2 class="mb-2 font-display text-3xl font-medium text-ink sm:text-4xl">¿Quién creen que es impostor?</h2>
+  <p class="mb-5 text-sm leading-6 text-muted">
+    Asignen los votos a cada participante. El total no puede superar {{ game.players().length }}.
+  </p>
+
+  <ol class="space-y-2" aria-label="Votos por participante">
+    @for (participant of game.players(); track participant.id; let index = $index) {
+      <li class="grid min-h-14 grid-cols-1 gap-2 rounded-xl border border-line bg-white p-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="w-7 shrink-0 text-center text-xs font-bold tabular-nums text-muted">{{ index + 1 }}</span>
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{{ participant.name }}</span>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            class="grid size-11 shrink-0 place-items-center rounded-lg border border-line text-lg font-semibold text-ink hover:bg-page focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+            type="button"
+            [attr.aria-label]="'Quitar un voto a ' + participant.name"
+            [disabled]="game.votesFor(participant.id) === 0"
+            (click)="game.changeVotes(participant.id, -1)"
+          >
+            −
+          </button>
+          <output
+            class="min-w-8 text-center text-base font-bold tabular-nums text-ink"
+            [attr.aria-label]="game.votesFor(participant.id) + (game.votesFor(participant.id) === 1 ? ' voto' : ' votos')"
+          >
+            {{ game.votesFor(participant.id) }}
+          </output>
+          <button
+            class="grid size-11 shrink-0 place-items-center rounded-lg border border-line text-lg font-semibold text-ink hover:bg-page focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+            type="button"
+            [attr.aria-label]="'Agregar un voto a ' + participant.name"
+            [disabled]="game.voteProgress() >= game.players().length"
+            (click)="game.changeVotes(participant.id, 1)"
+          >
+            +
+          </button>
+        </div>
+      </li>
+    }
+  </ol>
+
+  <div class="mt-4 flex items-center justify-between rounded-xl bg-page px-4 py-3" aria-live="polite">
+    <span class="text-sm font-semibold text-ink">Votos asignados</span>
+    <span class="text-sm font-bold tabular-nums text-accent-dark">{{ game.voteProgress() }} / {{ game.players().length }}</span>
+  </div>
+
+  <button
+    class="mt-5 w-full rounded-xl bg-accent-dark px-5 py-3.5 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+    type="button"
+    [disabled]="!game.isVoteTotalValid()"
+    (click)="game.finishVoting()"
+  >
+    Ver resultado
+  </button>
+</div>

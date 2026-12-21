@@ -1,60 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Charadas } from './features/charadas/charadas';
-import { CHARADES_WORDS } from './features/charadas/charades-words';
-import { Home } from './features/home/home';
-import { Impostor } from './features/impostor/impostor';
-import IMPOSTOR_WORDS from './features/impostor/impostor-words.json';
+import { Impostor } from './impostor';
+import IMPOSTOR_WORDS from './impostor-words.json';
+import { installFakeWakeLock } from '../../../testing/fake-wake-lock';
 
-describe('Home', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Home],
-      providers: [provideRouter([])],
-    }).compileComponents();
-  });
+beforeEach(() => localStorage.clear());
 
-  it('should render the home page and game cards', async () => {
-    const fixture = TestBed.createComponent(Home);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Elige un juego');
-    expect(compiled.querySelectorAll('[data-testid="game-card"]')).toHaveLength(2);
-    const gameCards = compiled.querySelectorAll<HTMLAnchorElement>('[data-testid="game-card"]');
-    expect(gameCards[0].getAttribute('href')).toBe('/charadas');
-    expect(gameCards[1].getAttribute('href')).toBe('/impostor');
-    expect(gameCards[0].textContent).toContain('Jugar ahora');
-    expect(gameCards[1].textContent).toContain('Jugar ahora');
-    expect(compiled.querySelectorAll('[data-testid="game-card"] a')).toHaveLength(0);
-    expect(compiled.textContent).toContain('2+ jugadores');
-    expect(compiled.textContent).toContain('3–12 jugadores');
-    const repositoryLink = compiled.querySelector<HTMLAnchorElement>('footer a');
-    expect(repositoryLink?.getAttribute('href'))
-      .toBe('https://github.com/sarbelaezc/juegos_de_azar_y_mujerzuelas');
-    expect(repositoryLink?.getAttribute('rel')).toContain('noopener');
-    expect(repositoryLink?.getAttribute('aria-label')).toContain('GitHub');
-    expect(repositoryLink?.querySelector('svg')).toBeTruthy();
-    expect(repositoryLink?.textContent?.trim()).toBe('');
-  });
-});
-
-describe('Game pages', () => {
-  it('should render the Charadas page', async () => {
-    await TestBed.configureTestingModule({
-      imports: [Charadas],
-      providers: [provideRouter([])],
-    }).compileComponents();
-    const fixture = TestBed.createComponent(Charadas);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Charadas');
-    expect(compiled.querySelector('a[routerLink="/"]')).toBeTruthy();
-  });
-
+describe('Impostor page', () => {
   it('should render the Impostor page', async () => {
     await TestBed.configureTestingModule({
       imports: [Impostor],
@@ -67,187 +19,6 @@ describe('Game pages', () => {
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Impostor');
     expect(compiled.querySelector('a[routerLink="/"]')).toBeTruthy();
-  });
-});
-
-describe('Charadas game', () => {
-  let fixture: ReturnType<typeof TestBed.createComponent<Charadas>>;
-  let compiled: HTMLElement;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Charadas],
-      providers: [provideRouter([])],
-    }).compileComponents();
-    fixture = TestBed.createComponent(Charadas);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    compiled = fixture.nativeElement as HTMLElement;
-  });
-
-  it('should provide a word bank for every difficulty', () => {
-    expect(CHARADES_WORDS.facil.length).toBeGreaterThan(0);
-    expect(CHARADES_WORDS.intermedio.length).toBeGreaterThan(0);
-    expect(CHARADES_WORDS.dificil.length).toBeGreaterThan(0);
-    expect(new Set(CHARADES_WORDS.facil).size).toBe(CHARADES_WORDS.facil.length);
-    expect(new Set(CHARADES_WORDS.intermedio).size).toBe(CHARADES_WORDS.intermedio.length);
-    expect(new Set(CHARADES_WORDS.dificil).size).toBe(CHARADES_WORDS.dificil.length);
-    expect(Object.values(CHARADES_WORDS).flat().every((word) => word.trim().split(/\s+/).length <= 6))
-      .toBe(true);
-  });
-
-  it('should reveal the word only while the card is held', async () => {
-    const startButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Empezar a jugar'));
-    startButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.textContent).toContain('Siguiente palabra');
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeNull();
-    const nextButton = Array.from(compiled.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => button.textContent?.includes('Siguiente palabra'));
-    expect(nextButton?.disabled).toBe(true);
-    expect(nextButton?.className).toContain('disabled:bg-stone-100');
-    expect(compiled.querySelector('#next-word-help')?.textContent)
-      .toContain('Mantén presionada la tarjeta');
-    const remainingBeforeReveal = compiled.querySelector('[aria-live="polite"]')?.textContent;
-    nextButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(compiled.querySelector('[aria-live="polite"]')?.textContent).toBe(remainingBeforeReveal);
-
-    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card"]');
-    card?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.textContent).toContain('Siguiente palabra');
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeTruthy();
-    expect(compiled.querySelector('[data-testid="charades-card"]')?.classList.contains('is-flipped'))
-      .toBe(true);
-    expect(nextButton?.disabled).toBe(false);
-    expect(compiled.querySelector('#next-word-help')?.textContent)
-      .toContain('Ya puedes pasar a la siguiente palabra');
-    const cardAnimationBeforeNext = compiled
-      .querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
-      ?.classList.contains('word-change-a');
-
-    card?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeNull();
-    expect(compiled.querySelector('[data-testid="charades-card"]')?.classList.contains('is-flipped'))
-      .toBe(false);
-    expect(nextButton?.disabled).toBe(false);
-    nextButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]')
-      ?.classList.contains('word-change-a')).toBe(!cardAnimationBeforeNext);
-    expect(compiled.querySelector('[aria-live="polite"]')?.textContent)
-      .not.toBe(remainingBeforeReveal);
-  });
-
-  it('should hide the word when the pointer interaction is cancelled', async () => {
-    const startButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Empezar a jugar'));
-    startButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card"]');
-    card?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeTruthy();
-
-    card?.dispatchEvent(new Event('pointercancel', { bubbles: true }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeNull();
-    expect(card?.classList.contains('is-flipped')).toBe(false);
-  });
-
-  it('should support holding and releasing the card with the keyboard', async () => {
-    const startButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Empezar a jugar'));
-    startButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const card = compiled.querySelector<HTMLButtonElement>('[aria-label*="Mantén presionada"]');
-    card?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeTruthy();
-
-    card?.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeNull();
-    expect(compiled.querySelector('[data-testid="charades-card"]')?.classList.contains('is-flipped'))
-      .toBe(false);
-  });
-
-  it('should update the selected difficulty and word bank size', async () => {
-    const intermediateButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Intermedio'));
-    intermediateButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(intermediateButton?.getAttribute('aria-pressed')).toBe('true');
-    expect(compiled.textContent).toContain(`${CHARADES_WORDS.intermedio.length} palabras`);
-    expect(compiled.textContent).toContain('Personajes, acciones y situaciones conocidas.');
-  });
-
-  it('should not repeat a word before the selected bank is exhausted', async () => {
-    const startButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Empezar a jugar'));
-    startButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const words = new Set<string>();
-    const wordCount = CHARADES_WORDS.facil.length;
-
-    for (let index = 0; index < wordCount; index += 1) {
-      const card = compiled.querySelector<HTMLButtonElement>('[data-testid="charades-card"]');
-      card?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      const word = compiled.querySelector('[data-testid="charades-word"]')?.textContent?.trim();
-      expect(word).toBeTruthy();
-      words.add(word ?? '');
-
-      card?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      const nextButton = Array.from(compiled.querySelectorAll('button'))
-        .find((button) => button.textContent?.includes('Siguiente palabra'));
-      nextButton?.click();
-      await fixture.whenStable();
-      fixture.detectChanges();
-    }
-
-    expect(words).toHaveLength(wordCount);
-    expect(compiled.textContent).toContain('¡Banco completado!');
-
-    const restartButton = Array.from(compiled.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Jugar de nuevo'));
-    restartButton?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(compiled.textContent).not.toContain('¡Banco completado!');
-    expect(compiled.textContent).toContain(`${wordCount - 1} palabras restantes`);
-    expect(compiled.querySelector('[data-testid="charades-word"]')).toBeNull();
   });
 });
 
@@ -324,11 +95,105 @@ describe('Impostor game', () => {
     await clickButton('Revisar participantes');
   }
 
+  async function dealAllRoles(playerCount: number): Promise<void> {
+    for (let index = 0; index < playerCount; index += 1) {
+      await holdRoleCard();
+      await clickButton(index === playerCount - 1 ? 'Terminar reparto' : 'Siguiente participante');
+    }
+  }
+
   async function addVotes(name: string, count: number): Promise<void> {
     for (let index = 0; index < count; index += 1) {
       await clickButton(`Agregar un voto a ${name}`);
     }
   }
+
+  async function reloadPage(): Promise<void> {
+    fixture.destroy();
+    fixture = TestBed.createComponent(Impostor);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    compiled = fixture.nativeElement as HTMLElement;
+  }
+
+  function participantNames(): string[] {
+    return Array.from(
+      compiled.querySelectorAll('ol[aria-label="Participantes en orden de turno"] li'),
+    ).map((item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+  }
+
+  it('should remember the participants after reloading the page', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Beto hacia arriba"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await reloadPage();
+
+    expect(compiled.textContent).toContain('Orden de participantes');
+    expect(participantNames().map((name) => name.match(/(Ana|Beto|Cami|Diego)/)?.[0])).toEqual([
+      'Beto',
+      'Ana',
+      'Cami',
+      'Diego',
+    ]);
+  });
+
+  it('should forget saved participants when starting over', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Empezar de cero');
+
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+    await reloadPage();
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+  });
+
+  it('should ignore invalid saved participants', async () => {
+    localStorage.setItem('impostor.participantes', '["Ana"," ana ","Beto"]');
+    await reloadPage();
+
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+  });
+
+  it('should keep the screen awake from dealing roles until the results', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      expect(wakeLock.isHeld()).toBe(false);
+
+      await clickButton('Repartir roles');
+      expect(wakeLock.request).toHaveBeenCalledWith('screen');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await dealAllRoles(3);
+      await clickButton('Iniciar votación');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+      await clickButton('Editar participantes');
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
+  });
+
+  it('should release the screen when leaving the game', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      fixture.destroy();
+      await Promise.resolve();
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
+  });
 
   it('should ask for player count before names', async () => {
     expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
@@ -516,6 +381,18 @@ describe('Impostor game', () => {
       .toContain('Beto');
   });
 
+  it('should keep the visible role card text as its accessible name and describe how to use it', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    const card = compiled.querySelector<HTMLButtonElement>('[data-testid="impostor-card-button"]');
+    expect(card).toBeTruthy();
+    expect(card?.hasAttribute('aria-label')).toBe(false);
+    expect(card?.hasAttribute('aria-live')).toBe(false);
+    const descriptionId = card?.getAttribute('aria-describedby') ?? '';
+    expect(compiled.querySelector(`#${descriptionId}`)?.textContent).toContain('Mantén presionada');
+  });
+
   it('should show the active player and allow reordering during role review', async () => {
     const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
 
@@ -536,6 +413,43 @@ describe('Impostor game', () => {
 
       expect(compiled.textContent).toContain(currentName);
       expect(compiled.querySelector('[aria-current="step"]')?.textContent).toContain('Revisando');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should let every participant review their role exactly once after reordering mid-round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      const reviewers: string[] = [];
+      const currentName = () =>
+        compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim() ?? '';
+
+      reviewers.push(currentName());
+      await clickButton('Siguiente participante');
+      expect(currentName()).toBe('Beto');
+
+      compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Cami hacia arriba"]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(currentName()).toBe('Beto');
+      expect(compiled.textContent).toContain('Jugador 2 de 3');
+      expect(compiled.textContent).toContain('Siguiente participante');
+      expect(compiled.textContent).not.toContain('Terminar reparto');
+
+      for (let step = 0; step < 5 && !compiled.textContent?.includes('¡A debatir!'); step += 1) {
+        reviewers.push(currentName());
+        await clickButton(
+          compiled.textContent?.includes('Terminar reparto') ? 'Terminar reparto' : 'Siguiente participante',
+        );
+      }
+
+      expect(compiled.textContent).toContain('¡A debatir!');
+      expect([...reviewers].sort()).toEqual(['Ana', 'Beto', 'Cami']);
     } finally {
       randomSpy.mockRestore();
     }
@@ -620,7 +534,8 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('3 / 3');
       await clickButton('Ver resultado');
 
-      expect(compiled.textContent).toContain('¡Encontraron a todos!');
+      expect(compiled.textContent).toContain('¡Encontraron al impostor!');
+      expect(compiled.textContent).not.toContain('Los impostores');
       expect(compiled.querySelector('li')?.textContent).toContain('Impostor');
       await clickButton('Revelar solución');
       expect(compiled.textContent).toContain('Aeropuerto');
@@ -693,6 +608,93 @@ describe('Impostor game', () => {
       expect(compiled.textContent).toContain('Los impostores eran');
       expect(compiled.textContent).toContain('Beto');
       expect(compiled.textContent).toContain('Cami');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+  it('should report a partial catch when only one of two impostors leads the vote', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Beto', 3);
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Atraparon a uno de los impostores');
+      expect(compiled.textContent).not.toContain('escap');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should use plural wording when two impostors escape', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      await dealAllRoles(7);
+      await clickButton('Iniciar votación');
+      await addVotes('Ana', 3);
+      await clickButton('Ver resultado');
+
+      expect(compiled.textContent).toContain('Los impostores escaparon');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should give each of two impostors a different hint', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami', 'Diego', 'Eva', 'Fran', 'Gus']);
+      await clickButton('Repartir roles');
+      const hints: string[] = [];
+      for (let index = 0; index < 7; index += 1) {
+        await holdRoleCard();
+        const hint = compiled.querySelector('[data-testid="impostor-hint"]')?.textContent?.trim();
+        if (hint) {
+          hints.push(hint);
+        }
+        await clickButton(index === 6 ? 'Terminar reparto' : 'Siguiente participante');
+      }
+
+      expect(hints).toHaveLength(2);
+      expect(new Set(hints).size).toBe(2);
+      expect(hints.every((hint) => IMPOSTOR_WORDS.Lugares[0].hints.includes(hint))).toBe(true);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('should not repeat the secret word in the next round', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      const secretWords: string[] = [];
+      for (let round = 0; round < 2; round += 1) {
+        await clickButton(round === 0 ? 'Repartir roles' : 'Nueva ronda');
+        await holdRoleCard();
+        secretWords.push(
+          compiled.querySelector('[data-testid="secret-word"]')?.textContent?.trim() ?? '',
+        );
+        await releaseRoleCard();
+        await clickButton('Siguiente participante');
+        await dealAllRoles(2);
+        await clickButton('Iniciar votación');
+        await addVotes('Ana', 1);
+        await clickButton('Ver resultado');
+      }
+
+      expect(secretWords[0]).toBe('Aeropuerto');
+      expect(secretWords[1]).toBeTruthy();
+      expect(secretWords[1]).not.toBe(secretWords[0]);
     } finally {
       randomSpy.mockRestore();
     }
