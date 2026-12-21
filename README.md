@@ -186,6 +186,9 @@ backend.
   acción dentro de la tarjeta. Evita anidar enlaces u otros controles interactivos en ella.
 - Las tarjetas muestran información breve y útil, como el número de participantes, y tienen un
   indicador visible de que se puede entrar al juego.
+- Todas las tarjetas comparten el mismo estilo: ningún juego se resalta sobre los demás. Si en el
+  futuro se destaca uno (por ejemplo, por ser nuevo), debe ir con una etiqueta visible que
+  explique el motivo.
 - El footer del home ofrece un enlace accesible al repositorio oficial de GitHub.
 
 ### Comportamiento que se debe conservar en Charadas
