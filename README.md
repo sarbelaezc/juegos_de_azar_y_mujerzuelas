@@ -79,8 +79,10 @@ Hay una captura de referencia por sistema operativo (`-win32`, `-linux`), porque
 dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a propósito:
 
 1. Actualiza las de tu sistema con `npm run e2e:update` y revisa las imágenes nuevas.
-2. Para las de Linux, sube el cambio: el job de E2E fallará y dejará el artefacto `playwright`
-   con las capturas nuevas en `e2e/__screenshots__/`. Revísalas y agrégalas al repositorio.
+2. Para las de Linux, sube tu rama y lanza el workflow **CI** a mano sobre ella (pestaña
+   **Actions** → **CI** → **Run workflow**); también corre en la PR hacia `main`. El job de E2E
+   fallará y dejará el artefacto `playwright` con las capturas nuevas en
+   `e2e/__screenshots__/`. Revísalas y agrégalas al repositorio.
 
 ## Estructura del proyecto
 
@@ -262,21 +264,23 @@ backend.
 
 2. Mantén los cambios enfocados y crea commits pequeños con mensajes claros. Se recomienda el
    formato Conventional Commits, por ejemplo `feat: add new game` o `fix: prevent duplicate words`.
-3. Antes de abrir una solicitud de cambios, ejecuta y verifica:
+3. Antes de abrir una Pull Request hacia `develop`, ejecuta en local las pruebas unitarias, el
+   build de producción y las pruebas end-to-end; deben pasar todas:
 
    ```bash
-   npm test -- --watch=false
-   npm run build
-   npm run e2e
+   npm run verify
+   # En Windows sin el Chromium de Playwright: PW_CHANNEL=msedge npm run verify
    ```
 
-   GitHub Actions repite estas comprobaciones automáticamente en PR dirigidas a `develop` o
-   `main`, y en cada push a esas ramas. Los jobs aparecen como `CI / Tests and build` y
-   `CI / E2E (accesibilidad, sin conexión y visual)`.
+   El CI de GitHub Actions no corre en las PR hacia `develop`: solo es obligatorio para publicar.
+   En las PR de `develop` hacia `main` ejecuta los jobs `CI / Tests and build` y
+   `CI / E2E (accesibilidad, sin conexión y visual)`, y el ruleset de `main` exige que ambos
+   pasen antes de integrar. También se puede lanzar a mano desde la pestaña **Actions**.
 4. Abre una Pull Request de `feature/...` hacia `develop` y describe los cambios y las
    verificaciones realizadas.
-5. Las versiones aprobadas se integran de `develop` a `main`. `main` es la rama de producción y
-   activa el despliegue de Netlify.
+5. Las versiones aprobadas se integran de `develop` a `main` con una Pull Request, que debe pasar
+   el CI. `main` es la rama de producción y activa el despliegue de Netlify. Las ramas
+   `feature/...` se borran automáticamente al integrarse; `develop` y `main` están protegidas.
 
 Sigue las convenciones de [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
 En particular, diseña mobile-first, comprueba que no haya desbordamiento horizontal y conserva la

@@ -1,14 +1,13 @@
 name: CI
 
+# El CI solo es obligatorio para publicar: corre en las PR hacia main (requerido por el ruleset
+# de main). Antes de una PR hacia develop, ejecuta `npm run verify` en local. También se puede
+# lanzar a mano desde la pestaña Actions.
 on:
   pull_request:
     branches:
-      - develop
       - main
-  push:
-    branches:
-      - develop
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
