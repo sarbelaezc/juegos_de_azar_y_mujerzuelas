@@ -11,6 +11,7 @@
   --color-accent-dark: #765123;
   --color-highlight: #e59a61;
   --font-display: Georgia, 'Times New Roman', serif;
+  --shadow-card: 0 10px 30px rgb(49 41 28 / 3%);
 }
 
 @layer base {
@@ -37,6 +38,20 @@
 }
 
 @layer components {
+  /* Piezas repetidas en las pantallas. Las variantes (tamaño, ancho, margen) se agregan con
+     utilidades en el template, que tienen prioridad sobre esta capa. */
+  .btn-primary {
+    @apply rounded-xl bg-accent-dark px-5 py-3 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark;
+  }
+
+  .btn-secondary {
+    @apply rounded-xl border border-line-strong bg-white px-5 py-3 font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
   .reveal-card {
     touch-action: none;
     user-select: none;
