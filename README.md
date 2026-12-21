@@ -115,7 +115,7 @@ juegos nuevos:
 - **Estado:** el servicio coordina reglas y signals; los componentes de etapa solo muestran el
   estado y llaman a sus métodos. Lo que use el navegador (almacenamiento, Wake Lock) va en un
   archivo o servicio propio, no en las reglas.
-- **Estilos:** usa `btn-primary`, `btn-secondary`, `card` y `shadow-card` de `styles.css` en vez
+- **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de `styles.css` en vez
   de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen) con utilidades.
 
 Los bancos de palabras están junto a su juego: `src/app/features/charadas/charades-words.json`
