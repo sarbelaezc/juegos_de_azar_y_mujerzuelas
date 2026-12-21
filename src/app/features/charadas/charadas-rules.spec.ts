@@ -1,5 +1,5 @@
 import { DIFFICULTIES, difficultyLabel, isDifficulty, wordsFor } from './charadas-rules';
-import { CHARADES_WORDS } from './charades-words';
+import { CHARADES_WORDS } from './charadas-words';
 
 describe('Charadas rules', () => {
   it('should offer the three difficulties in order with their labels', () => {

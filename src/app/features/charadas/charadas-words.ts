@@ -1,4 +1,4 @@
-import wordBank from './charades-words.json';
+import wordBank from './charadas-words.json';
 
 export type CharadesDifficulty = 'facil' | 'intermedio' | 'dificil';
 

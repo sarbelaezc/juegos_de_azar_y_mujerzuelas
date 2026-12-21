@@ -18,8 +18,7 @@
 
 ## Verificaciones
 
-- [ ] `npm test -- --watch=false`
-- [ ] `npm run build`
+- [ ] `npm run verify` (pruebas unitarias, build de producción y pruebas end-to-end)
 - [ ] Probé manualmente los flujos afectados en móvil y escritorio
 - [ ] Actualicé el README si agregué o cambié funcionalidad
 

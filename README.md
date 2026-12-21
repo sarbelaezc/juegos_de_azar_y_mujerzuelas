@@ -6,8 +6,10 @@ servidores propios.
 
 ## Tecnologías
 
-- Angular 22 y TypeScript.
+- Angular 22 y TypeScript, con service worker para funcionar como PWA (instalable y sin
+  conexión).
 - Tailwind CSS 4.
+- Vitest para las pruebas unitarias y Playwright con AXE para las pruebas end-to-end.
 - npm y Angular CLI.
 - Netlify para el despliegue estático opcional.
 
@@ -43,8 +45,10 @@ npm test -- --watch=false
 ```
 
 La compilación de producción se genera en `dist/juegos-de-reunion/browser/`, que es la carpeta
-que debe publicarse en el hosting. Las pruebas usan Vitest y cada pantalla tiene su archivo `*.spec.ts`
-junto a su componente.
+que debe publicarse en el hosting. Las pruebas unitarias usan Vitest y viven junto al código que
+prueban (`*.spec.ts`): las de interfaz de cada pantalla (`<juego>.spec.ts`), las de las reglas
+puras (`<juego>-rules.spec.ts`), las del servicio de partida cuando hace falta
+(`<juego>-game.spec.ts`) y las de `shared/`.
 
 Durante el desarrollo también puedes ejecutar:
 
@@ -68,6 +72,10 @@ cargan el CSS ni el service worker:
 - **Uso sin conexión** (`offline.e2e.ts`): el service worker se instala y las rutas cargan sin red.
 - **Regresión visual** (`visual.e2e.ts`): cada pantalla se compara con su captura de referencia en
   `e2e/__screenshots__/`, con el azar fijado para que sean reproducibles.
+- **Navegación** (`navigation.e2e.ts`): cada página tiene su título y, al cambiar de página, el
+  foco va al título de la nueva; la primera carga no mueve el foco.
+- **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
+  `robots.txt` servido como texto.
 
 ```bash
 npm run build                 # las pruebas usan dist/, compila antes
@@ -92,10 +100,10 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
 │   └── copilot-instructions.md       # Convenciones de desarrollo
 ├── netlify.toml                      # Compilación, publicación, rutas SPA y cabeceras
 ├── ngsw-config.json                  # Qué guarda el service worker para usar sin conexión
-├── e2e/                              # Pruebas en navegador real (Playwright) y capturas de referencia
+├── e2e/                              # Pruebas en navegador (Playwright) y capturas
 ├── playwright.config.ts              # Configuración de las pruebas end-to-end
 ├── scripts/
-│   └── ngsw-index-sin-hash.mjs       # Paso posterior al build para el uso sin conexión en Netlify
+│   └── ngsw-index-sin-hash.mjs       # Tras el build: uso sin conexión en Netlify
 ├── public/
 │   ├── favicon.svg                   # Ícono del sitio, servido también en Netlify
 │   ├── icons/                        # Íconos de la PWA
@@ -107,15 +115,15 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
     │   ├── app.routes.ts             # Rutas con carga diferida
     │   ├── features/
     │   │   ├── home/                 # Portada, catálogo de juegos y sus pruebas
-    │   │   ├── charadas/             # Juego con el patrón descrito en "Arquitectura de un juego"
-    │   │   └── impostor/             # Ídem; además, saved-players.ts guarda los participantes
+    │   │   ├── charadas/             # Juego (ver "Arquitectura de un juego")
+    │   │   └── impostor/             # Ídem; saved-players.ts guarda los participantes
     │   └── shared/
     │       ├── focus/                # Foco al cambiar de etapa o de página
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
-    │       ├── random/               # Azar inyectable (RANDOM), sacar sin repetir y mezclar
+    │       ├── random/               # Azar inyectable (RANDOM), sacar y mezclar
     │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
     │       └── site-header/          # Encabezado compartido
-    ├── testing/                      # Ayudas solo para pruebas (azar fijo, Wake Lock simulado)
+    ├── testing/                      # Ayudas para pruebas (azar fijo, Wake Lock simulado)
     ├── index.html
     ├── main.ts
     └── styles.css                    # Tailwind, tema y clases compartidas (btn-*, card)
@@ -129,12 +137,13 @@ juegos nuevos:
 ```text
 <juego>/
 ├── <juego>.ts / .html        # Contenedor: encabezado de la página y @switch por etapa
-├── <juego>-game.ts           # Servicio con el estado de la partida (signals); se provee en el
-│                             # contenedor con `providers`, así cada visita empieza de cero
-├── <juego>-rules.ts          # Reglas como funciones puras: sin Angular, sin DOM ni almacenamiento
+├── <juego>-game.ts           # Servicio con el estado de la partida (signals); se provee en
+│                             # el contenedor con `providers`: cada visita empieza de cero
+├── <juego>-game.spec.ts      # Opcional: pruebas del servicio que la interfaz no alcanza
+├── <juego>-rules.ts          # Reglas puras: sin Angular, DOM ni almacenamiento
 ├── <juego>-rules.spec.ts     # Pruebas unitarias de las reglas, con azar determinista
 ├── <juego>.spec.ts           # Pruebas de comportamiento a través de la interfaz
-├── <juego>-words.json        # Banco de contenido
+├── <juego>-words.json        # Banco de contenido (más <juego>-words.ts si necesita tipos)
 └── stages/<etapa>/           # Un componente por etapa; inyecta el servicio con inject()
 ```
 
@@ -151,10 +160,11 @@ juegos nuevos:
   marca con `data-stage-focus` el elemento que recibe el foco al llegar a ella, normalmente su
   título. Cada ruta declara su `title` en `app.routes.ts` ("<Juego> · Juegos de reunión"); al
   navegar entre páginas el foco va al `h1`.
-- **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de `styles.css` en vez
-  de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen) con utilidades.
+- **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de
+  `styles.css` en vez de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen)
+  con utilidades.
 
-Los bancos de palabras están junto a su juego: `src/app/features/charadas/charades-words.json`
+Los bancos de palabras están junto a su juego: `src/app/features/charadas/charadas-words.json`
 y `src/app/features/impostor/impostor-words.json`. El banco de Impostor se organiza por
 categorías y cada palabra contiene varias pistas.
 
@@ -221,12 +231,13 @@ backend.
   libera al volver a elegir dificultad o salir. En navegadores sin soporte no hace nada.
 - **Jugar de nuevo** mezcla y reinicia el banco completo de la dificultad actual; **Cambiar
   dificultad** permite volver a elegir el nivel y comenzar una nueva partida.
-- Los bancos de `charades-words.json` deben contener palabras únicas dentro de cada dificultad.
-  Las consignas deben ser breves (máximo seis palabras) y fáciles de representar. Fácil e
-  intermedio usan palabras o frases cortas; difícil puede incluir refranes y expresiones
-  conocidas. Al añadir o modificar estas reglas, actualizar las pruebas de
-  `src/app/features/charadas/charadas.spec.ts`, que cubren el banco, el revelado, la cancelación, el uso de teclado, la
-  ausencia de repeticiones y el reinicio.
+- Cada consigna de `charadas-words.json` aparece una sola vez en todo el banco: no se repite
+  dentro de una dificultad ni entre dificultades, ignorando tildes y mayúsculas. Las consignas
+  deben ser breves (máximo seis palabras) y fáciles de representar. Fácil e intermedio usan
+  palabras o frases cortas; difícil puede incluir refranes y expresiones conocidas.
+- Al añadir o modificar estas reglas, actualiza las pruebas: `charadas.spec.ts` cubre el banco, el
+  revelado, la cancelación, el teclado, el foco, la pantalla encendida, la ausencia de
+  repeticiones y el reinicio; `charadas-rules.spec.ts` cubre las dificultades y el banco.
 
 ### Comportamiento que se debe conservar en Impostor
 
@@ -245,8 +256,9 @@ backend.
   roles mientras haya nombres repetidos.
 - Cada ronda asigna al azar una palabra del banco categorizado, los impostores y una pista para
   cada impostor. Con dos impostores, cada uno recibe una pista distinta de la misma palabra. Las
-  palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas
-  breves y distintas (máximo cinco palabras) por palabra; deben sugerir asociaciones sin definir
+  palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo.
+- El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas breves y
+  distintas (máximo cinco palabras) por palabra; deben sugerir asociaciones sin definir
   directamente la respuesta ni repetir una pista genérica.
 - Los roles se revisan en privado pasando un mismo dispositivo, de uno en uno. La tarjeta revela
   el rol mientras se mantiene presionada y lo oculta al soltarla o cancelar la interacción; debe
@@ -265,11 +277,14 @@ backend.
   superar el número de participantes y no se puede finalizar una votación vacía.
 - Los resultados deben resaltar quién era realmente impostor, contemplar empates, distinguir
   cuando se atrapa solo a uno de dos impostores, usar singular o plural según la cantidad de
-  impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
-- Al cambiar estas reglas, actualizar las pruebas en `src/app/features/impostor/impostor.spec.ts` para cubrir límites
-  de participantes, nombres duplicados, asignación de roles, pista, privacidad y ocultamiento,
-  reordenamiento, eliminación, suma y resta de votos, empates, resultados con uno o dos impostores
-  (incluida la captura parcial), pistas distintas por impostor y palabras sin repetición entre rondas.
+  impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante
+  la revisión privada.
+- Al cambiar estas reglas, actualiza las pruebas: `impostor.spec.ts` cubre a través de la
+  interfaz los límites de participantes, nombres duplicados, asignación de roles, pistas,
+  privacidad y ocultamiento, reordenamiento, eliminación, participantes guardados, foco, pantalla
+  encendida, votos, empates y resultados con uno o dos impostores (incluida la captura parcial);
+  `impostor-rules.spec.ts` cubre las reglas puras (reparto, nombres, resultado, datos guardados)
+  e `impostor-game.spec.ts`, lo que la interfaz no alcanza.
 
 ## Contribuir
 
@@ -300,6 +315,27 @@ backend.
 5. Las versiones aprobadas se integran de `develop` a `main` con una Pull Request, que debe pasar
    el CI. `main` es la rama de producción y activa el despliegue de Netlify. Las ramas
    `feature/...` se borran automáticamente al integrarse; `develop` y `main` están protegidas.
+
+### Publicar una versión
+
+Las versiones siguen [SemVer](https://semver.org/lang/es/): `MAJOR.MINOR.PATCH` (corrección:
+PATCH; funcionalidad nueva compatible: MINOR).
+
+1. En una rama `feature/version-X.Y.Z` desde `develop`, sube la versión sin crear etiqueta y
+   verifica:
+
+   ```bash
+   npm version X.Y.Z --no-git-tag-version
+   npm run verify
+   ```
+
+   Integra esa rama en `develop` con una Pull Request.
+2. Abre una Pull Request de `develop` hacia `main` titulada `Publicación vX.Y.Z`, con el tipo
+   **Publicación de `develop` a `main`** marcado. Integra cuando pasen los dos jobs del CI.
+3. Espera el despliegue de Netlify y comprueba en el sitio publicado que carga con estilos, que
+   las rutas recargan bien y que funciona sin conexión.
+4. Crea el release en GitHub con la etiqueta `vX.Y.Z` sobre `main` y notas que separen lo que
+   cambia para los jugadores de lo que cambia en el desarrollo, enlazando las PR incluidas.
 
 Sigue las convenciones de [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
 En particular, diseña mobile-first, comprueba que no haya desbordamiento horizontal y conserva la
