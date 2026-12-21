@@ -62,9 +62,13 @@ npm test
 .
 ├── .github/
 │   └── copilot-instructions.md       # Convenciones de desarrollo
-├── netlify.toml                      # Compilación, publicación y rutas SPA
+├── netlify.toml                      # Compilación, publicación, rutas SPA y cabeceras
+├── ngsw-config.json                  # Qué guarda el service worker para usar sin conexión
 ├── public/
-│   └── favicon.svg                   # Ícono del sitio, servido también en Netlify
+│   ├── favicon.svg                   # Ícono del sitio, servido también en Netlify
+│   ├── icons/                        # Íconos de la PWA
+│   ├── manifest.webmanifest          # Datos para instalar la aplicación
+│   └── og-image.png                  # Imagen de vista previa al compartir el enlace
 └── src/
     ├── app/
     │   ├── app.routes.ts             # Rutas con carga diferida
@@ -92,6 +96,19 @@ El estado de una partida se mantiene en el dispositivo mientras la aplicación e
 nombres de los participantes de Impostor se guardan en el navegador (`localStorage`) para
 recuperarlos al recargar; nada se sincroniza con otros dispositivos ni se guarda en una cuenta o
 backend.
+
+### Instalación, uso sin conexión y vista previa
+
+- La aplicación es una PWA: se puede instalar desde el navegador del celular y, después de la
+  primera visita, funciona sin conexión. El service worker de Angular (`ngsw-config.json`) guarda
+  la aplicación completa; solo se activa en la compilación de producción.
+- Al publicar una versión nueva, quien ya tenga la aplicación la recibe en la siguiente visita:
+  el service worker la descarga en segundo plano y la usa al volver a abrirla.
+- `public/manifest.webmanifest` define nombre, colores e íconos (`public/icons/`, con una
+  versión adaptable `maskable`). `public/apple-touch-icon.png` es el ícono para iOS.
+- `src/index.html` incluye la descripción y las etiquetas Open Graph para que el enlace muestre
+  título e imagen (`public/og-image.png`, 1200×630) al compartirlo. Si cambia el dominio,
+  actualiza `og:url` y `og:image`, que deben ser direcciones absolutas.
 
 ### Comportamiento que se debe conservar en el catálogo
 
