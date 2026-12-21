@@ -157,6 +157,14 @@ describe('Charadas game', () => {
       .toBe(false);
   });
 
+  it('should not repeat a prompt across difficulties, ignoring accents and letter case', () => {
+    const normalize = (value: string) =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const prompts = Object.values(CHARADES_WORDS).flat().map(normalize);
+
+    expect(new Set(prompts).size).toBe(prompts.length);
+  });
+
   it('should update the selected difficulty and word bank size', async () => {
     const intermediateButton = Array.from(compiled.querySelectorAll('button'))
       .find((button) => button.textContent?.includes('Intermedio'));
