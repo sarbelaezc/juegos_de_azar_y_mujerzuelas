@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Home } from './home';
 
-function gameCardsHighlight(compiled: HTMLElement): boolean[] {
-  return Array.from(compiled.querySelectorAll('[data-testid="game-card"]')).map((card) =>
-    card.classList.contains('bg-amber-50'),
+/** Clases de cada tarjeta de juego, para comprobar que todas comparten el mismo estilo. */
+function gameCardClasses(compiled: HTMLElement): string[] {
+  return Array.from(compiled.querySelectorAll('[data-testid="game-card"]')).map(
+    (card) => card.className,
   );
 }
 
@@ -27,7 +28,8 @@ describe('Home', () => {
     expect(compiled.querySelectorAll('[data-testid="game-card"] h2')).toHaveLength(2);
     expect(compiled.querySelector('h3')).toBeNull();
     expect(compiled.textContent).toContain('02 juegos');
-    expect(gameCardsHighlight(compiled)).toEqual([true, false]);
+    const [firstCard, ...otherCards] = gameCardClasses(compiled);
+    expect(otherCards.every((classes) => classes === firstCard)).toBe(true);
     const gameCards = compiled.querySelectorAll<HTMLAnchorElement>('[data-testid="game-card"]');
     expect(gameCards[0].getAttribute('href')).toBe('/charadas');
     expect(gameCards[1].getAttribute('href')).toBe('/impostor');
