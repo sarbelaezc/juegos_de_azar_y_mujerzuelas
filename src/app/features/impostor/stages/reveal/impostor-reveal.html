@@ -1,7 +1,7 @@
 @if (game.currentPlayer(); as player) {
   <div class="card p-5 shadow-card sm:p-8">
     <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-      <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">
+      <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark" data-stage-focus>
         Jugador {{ game.reviewTurn() }} de {{ game.players().length }}
       </span>
       <span data-testid="current-player-name" class="max-w-full break-words text-sm font-semibold text-ink sm:text-right">{{ player.name }}</span>

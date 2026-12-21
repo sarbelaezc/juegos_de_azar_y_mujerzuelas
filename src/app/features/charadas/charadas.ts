@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { focusOnStageChange } from '../../shared/focus/focus';
 import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import { CharadasGame } from './charadas-game';
@@ -17,6 +18,7 @@ export class Charadas {
   protected readonly game = inject(CharadasGame);
 
   constructor() {
+    focusOnStageChange(() => this.game.stage());
     inject(ScreenWakeLock).keepAwakeWhile(() => this.game.started());
   }
 }

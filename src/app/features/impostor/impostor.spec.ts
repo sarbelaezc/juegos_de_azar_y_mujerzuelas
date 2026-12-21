@@ -195,6 +195,46 @@ describe('Impostor game', () => {
     }
   });
 
+  it('should move focus to the heading of each new stage', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const focused = () => document.activeElement?.textContent?.replace(/\s+/g, ' ').trim();
+
+    try {
+      await clickButton('Quitar un jugador');
+      await clickButton('Continuar');
+      expect(focused()).toBe('¿Quiénes están jugando?');
+
+      await enterNamesInCurrentForm(['Ana', 'Beto', 'Cami']);
+      await clickButton('Revisar participantes');
+      expect(focused()).toBe('Orden de participantes');
+
+      await clickButton('Repartir roles');
+      expect(focused()).toBe('Jugador 1 de 3');
+
+      await dealAllRoles(3);
+      expect(focused()).toBe('¡A debatir!');
+
+      await clickButton('Iniciar votación');
+      expect(focused()).toBe('¿Quién creen que es impostor?');
+
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+      expect(focused()).toBe('El impostor escapó');
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  async function enterNamesInCurrentForm(names: string[]): Promise<void> {
+    const inputs = compiled.querySelectorAll<HTMLInputElement>('input[id^="player-name-"]');
+    names.forEach((name, index) => {
+      inputs[index].value = name;
+      inputs[index].dispatchEvent(new Event('input'));
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
   it('should ask for player count before names', async () => {
     expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
     expect(compiled.textContent).toContain('Con 4 jugadores habrá 1 impostor.');
