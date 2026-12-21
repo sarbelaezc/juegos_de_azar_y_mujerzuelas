@@ -48,6 +48,10 @@
     @apply rounded-xl border border-line-strong bg-white px-5 py-3 font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark;
   }
 
+  .btn-stepper {
+    @apply grid size-12 place-items-center rounded-xl border border-line-strong bg-white text-2xl font-semibold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:opacity-40;
+  }
+
   .card {
     @apply rounded-2xl border border-line bg-surface;
   }

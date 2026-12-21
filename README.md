@@ -56,6 +56,32 @@ npm run watch
 npm test
 ```
 
+### Pruebas end-to-end
+
+Las pruebas de `e2e/` (Playwright) abren el build de producción en un navegador real, servido como
+lo hace Netlify: con las cabeceras de `netlify.toml` y el contenido que Netlify inyecta en
+`index.html` (`e2e/serve.mjs`). Revisan lo que las pruebas unitarias no pueden ver porque no
+cargan el CSS ni el service worker:
+
+- **Accesibilidad** (`accessibility.e2e.ts`): AXE con WCAG 2.2 AA, sin desplazamiento horizontal,
+  estilos cargados y sin bloqueos de la CSP, en cada pantalla a 320, 375, 768 y 1280 px.
+- **Uso sin conexión** (`offline.e2e.ts`): el service worker se instala y las rutas cargan sin red.
+- **Regresión visual** (`visual.e2e.ts`): cada pantalla se compara con su captura de referencia en
+  `e2e/__screenshots__/`, con el azar fijado para que sean reproducibles.
+
+```bash
+npm run build                 # las pruebas usan dist/, compila antes
+npm run e2e                   # usa el Chromium de Playwright (npx playwright install chromium)
+PW_CHANNEL=msedge npm run e2e # o un navegador ya instalado, sin descargar nada
+```
+
+Hay una captura de referencia por sistema operativo (`-win32`, `-linux`), porque las fuentes se
+dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a propósito:
+
+1. Actualiza las de tu sistema con `npm run e2e:update` y revisa las imágenes nuevas.
+2. Para las de Linux, sube el cambio: el job de E2E fallará y dejará el artefacto `playwright`
+   con las capturas nuevas en `e2e/__screenshots__/`. Revísalas y agrégalas al repositorio.
+
 ## Estructura del proyecto
 
 ```text
@@ -64,6 +90,8 @@ npm test
 │   └── copilot-instructions.md       # Convenciones de desarrollo
 ├── netlify.toml                      # Compilación, publicación, rutas SPA y cabeceras
 ├── ngsw-config.json                  # Qué guarda el service worker para usar sin conexión
+├── e2e/                              # Pruebas en navegador real (Playwright) y capturas de referencia
+├── playwright.config.ts              # Configuración de las pruebas end-to-end
 ├── scripts/
 │   └── ngsw-index-sin-hash.mjs       # Paso posterior al build para el uso sin conexión en Netlify
 ├── public/
@@ -115,7 +143,7 @@ juegos nuevos:
 - **Estado:** el servicio coordina reglas y signals; los componentes de etapa solo muestran el
   estado y llaman a sus métodos. Lo que use el navegador (almacenamiento, Wake Lock) va en un
   archivo o servicio propio, no en las reglas.
-- **Estilos:** usa `btn-primary`, `btn-secondary`, `card` y `shadow-card` de `styles.css` en vez
+- **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de `styles.css` en vez
   de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen) con utilidades.
 
 Los bancos de palabras están junto a su juego: `src/app/features/charadas/charades-words.json`
@@ -239,10 +267,12 @@ backend.
    ```bash
    npm test -- --watch=false
    npm run build
+   npm run e2e
    ```
 
    GitHub Actions repite estas comprobaciones automáticamente en PR dirigidas a `develop` o
-   `main`, y en cada push a esas ramas. El job aparece como `CI / Tests and build`.
+   `main`, y en cada push a esas ramas. Los jobs aparecen como `CI / Tests and build` y
+   `CI / E2E (accesibilidad, sin conexión y visual)`.
 4. Abre una Pull Request de `feature/...` hacia `develop` y describe los cambios y las
    verificaciones realizadas.
 5. Las versiones aprobadas se integran de `develop` a `main`. `main` es la rama de producción y

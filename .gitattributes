@@ -1,0 +1,8 @@
+# Finales de línea LF en el repositorio y en la copia de trabajo, en cualquier sistema operativo.
+* text=auto eol=lf
+
+# Archivos binarios: nunca convertir.
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary

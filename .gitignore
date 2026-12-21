@@ -37,7 +37,14 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+# Capturas de referencia de las pruebas visuales: sí se versionan.
+!/e2e/__screenshots__/
 
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright
+/test-results
+/playwright-report
+/blob-report
