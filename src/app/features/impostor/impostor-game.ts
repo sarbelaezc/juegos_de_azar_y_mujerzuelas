@@ -7,6 +7,7 @@ import {
   SecretWord,
   WordEntry,
   dealRound,
+  defaultPlayerName,
   describeOutcome,
   hasDuplicateNames,
   impostorCountFor,
@@ -224,7 +225,7 @@ export class ImpostorGame {
 
     const player: Player = {
       id: this.nextPlayerId++,
-      name: `Jugador ${this.players().length + 1}`,
+      name: defaultPlayerName(this.players()),
     };
     this.players.update((players) => [...players, player]);
     this.playerCount.set(this.players().length);
@@ -235,6 +236,10 @@ export class ImpostorGame {
     const players = this.players();
     if (players.length < MIN_PLAYERS || players.some((player) => player.name.trim().length === 0)) {
       this.errorMessage.set(`Necesitas al menos ${MIN_PLAYERS} participantes con nombre.`);
+      return;
+    }
+    if (hasDuplicateNames(players.map((player) => player.name))) {
+      this.errorMessage.set('Cada participante debe tener un nombre diferente.');
       return;
     }
 
