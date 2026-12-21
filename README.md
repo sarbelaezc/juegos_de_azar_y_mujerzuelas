@@ -6,14 +6,15 @@ servidores propios.
 
 ## Tecnologías
 
-- Angular 21 y TypeScript.
+- Angular 22 y TypeScript.
 - Tailwind CSS 4.
 - npm y Angular CLI.
 - Netlify para el despliegue estático opcional.
 
 ## Requisitos
 
-- Node.js 20.19 o posterior (también se admiten Node.js 22.12 o posterior y 24 o posterior).
+- Node.js 22.22.3 o posterior dentro de la versión 22, 24.15.0 o posterior dentro de la 24, o 26
+  o posterior.
 - npm, incluido con Node.js.
 - Git para clonar el repositorio y contribuir.
 
