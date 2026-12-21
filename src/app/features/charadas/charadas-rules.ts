@@ -1,7 +1,7 @@
 // Reglas de Charadas como funciones puras, sin Angular. CharadasGame las coordina con signals.
-import { CHARADES_WORDS, CharadesDifficulty } from './charades-words';
+import { CHARADES_WORDS, CharadesDifficulty } from './charadas-words';
 
-export type { CharadesDifficulty } from './charades-words';
+export type { CharadesDifficulty } from './charadas-words';
 
 export interface DifficultyOption {
   value: CharadesDifficulty;
