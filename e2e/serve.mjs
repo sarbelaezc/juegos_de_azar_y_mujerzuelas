@@ -29,14 +29,13 @@ function readNetlifyHeaders() {
   return rules;
 }
 
-const rules = readNetlifyHeaders();
+/** Como Netlify: `*` coincide con cualquier texto en cualquier parte de la ruta. */
+const toRegExp = (pattern) =>
+  new RegExp(`^${pattern.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+
+const rules = readNetlifyHeaders().map((rule) => ({ ...rule, regexp: toRegExp(rule.pattern) }));
 const headersFor = (path) =>
-  Object.assign(
-    {},
-    ...rules
-      .filter(({ pattern }) => pattern === path || (pattern.endsWith('/*') && path.startsWith(pattern.slice(0, -1))))
-      .map(({ values }) => values),
-  );
+  Object.assign({}, ...rules.filter(({ regexp }) => regexp.test(path)).map(({ values }) => values));
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -47,6 +46,7 @@ const types = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 createServer((request, response) => {

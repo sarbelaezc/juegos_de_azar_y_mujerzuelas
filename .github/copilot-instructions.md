@@ -61,6 +61,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Follow the game architecture described in the README ("Arquitectura de un juego"): a container component with a `@switch` per stage, a `<game>-game.ts` service holding the state with signals and provided by the container, pure rules in `<game>-rules.ts` with unit tests, and one component per stage under `stages/`.
 - Never call `Math.random` directly: inject the `RANDOM` token from `shared/random` and pass it to the rules; use `drawRandom` and `shuffle` from the same module.
+- When a game changes stage, focus must move to the new stage: call `focusOnStageChange` from `shared/focus` in the container and mark the target element of each stage with `data-stage-focus`. Give every route its own `title`.
 - Reuse the shared style classes in `src/styles.css` (`btn-primary`, `btn-secondary`, `btn-stepper`, `card`, `shadow-card`) instead of copying long Tailwind class strings.
 
 ## Project Requirements and Development Workflow
