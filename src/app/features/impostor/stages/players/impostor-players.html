@@ -1,7 +1,16 @@
 <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
-  <div class="mb-5">
-    <h2 class="mb-1 text-lg font-bold text-ink">Orden de participantes</h2>
-    <p class="mb-0 text-sm text-muted">Ajusta los nombres y el orden antes de repartir los roles.</p>
+  <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2 class="mb-1 text-lg font-bold text-ink">Orden de participantes</h2>
+      <p class="mb-0 text-sm text-muted">Ajusta los nombres y el orden antes de repartir los roles.</p>
+    </div>
+    <button
+      class="min-h-11 shrink-0 self-start rounded-lg px-3 text-sm font-semibold text-accent-dark underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.startOver()"
+    >
+      Empezar de cero
+    </button>
   </div>
 
   @if (game.roundNotice()) {

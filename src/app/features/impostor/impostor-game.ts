@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, signal } from '@angular/core';
 import WORDS from './impostor-words.json';
 
 export interface Player {
@@ -27,6 +27,7 @@ interface ResultSummary {
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
+const SAVED_PLAYERS_KEY = 'impostor.participantes';
 const TWO_IMPOSTOR_THRESHOLD = 7;
 const WORD_BANK = Object.entries(WORDS).flatMap(([category, entries]) =>
   (entries as WordEntry[]).map((entry) => ({ ...entry, category })),
@@ -102,6 +103,39 @@ export class ImpostorGame {
 
   private nextPlayerId = 1;
   private readonly unusedWordIndexes = signal<readonly number[]>([]);
+
+  constructor() {
+    const savedNames = this.readSavedNames();
+    if (savedNames) {
+      this.players.set(savedNames.map((name) => ({ id: this.nextPlayerId++, name })));
+      this.playerCount.set(savedNames.length);
+      this.stage.set('players');
+    }
+
+    effect(() => {
+      const names = this.players().map((player) => player.name);
+      if (names.length > 0) {
+        this.writeSavedNames(names);
+      }
+    });
+  }
+
+  /** Olvida a los participantes guardados y vuelve a elegir la cantidad de jugadores. */
+  startOver(): void {
+    this.players.set([]);
+    this.impostorIds.set([]);
+    this.secretWord.set(null);
+    this.votes.set({});
+    this.editingPlayerId.set(null);
+    this.errorMessage.set('');
+    this.roundNotice.set('');
+    this.stage.set('count');
+    try {
+      localStorage.removeItem(SAVED_PLAYERS_KEY);
+    } catch {
+      // Sin almacenamiento disponible (modo privado): no hay nada que borrar.
+    }
+  }
 
   decreasePlayerCount(): void {
     this.playerCount.update((count) => Math.max(MIN_PLAYERS, count - 1));
@@ -395,6 +429,32 @@ export class ImpostorGame {
               description: 'El grupo no identificó a ninguno de los impostores.',
             }
           : { title: 'El impostor escapó', description: 'El grupo no identificó al impostor.' };
+    }
+  }
+
+  private readSavedNames(): string[] | null {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(SAVED_PLAYERS_KEY) ?? 'null');
+      if (
+        !Array.isArray(value) ||
+        value.length < MIN_PLAYERS ||
+        value.length > MAX_PLAYERS ||
+        !value.every((name) => typeof name === 'string' && name.trim().length > 0)
+      ) {
+        return null;
+      }
+      const names = value.map((name: string) => name.trim());
+      return this.hasDuplicateNames(names) ? null : names;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeSavedNames(names: readonly string[]): void {
+    try {
+      localStorage.setItem(SAVED_PLAYERS_KEY, JSON.stringify(names));
+    } catch {
+      // Sin almacenamiento disponible: la partida sigue, solo que no se recordará.
     }
   }
 

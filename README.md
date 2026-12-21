@@ -87,8 +87,10 @@ Los bancos de palabras están junto a su juego: `src/app/features/charadas/chara
 y `src/app/features/impostor/impostor-words.json`. El banco de Impostor se organiza por
 categorías y cada palabra contiene varias pistas.
 
-Los nombres y el estado de una partida se mantienen en el dispositivo mientras la aplicación
-está abierta; no se sincronizan con otros dispositivos ni se guardan en una cuenta o backend.
+El estado de una partida se mantiene en el dispositivo mientras la aplicación está abierta. Los
+nombres de los participantes de Impostor se guardan en el navegador (`localStorage`) para
+recuperarlos al recargar; nada se sincroniza con otros dispositivos ni se guarda en una cuenta o
+backend.
 
 ### Comportamiento que se debe conservar en el catálogo
 
@@ -130,6 +132,10 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   cuántos impostores habrá: uno con 3 a 6 jugadores y dos con 7 a 12.
 - El mínimo de 3 permite jugar con un impostor y dos participantes restantes. El máximo de 12
   es un límite de diseño para mantener manejable una partida en un solo dispositivo.
+- Los nombres de los participantes se recuerdan en el dispositivo: al recargar o volver a abrir
+  el juego se retoma en la lista de participantes, nunca en una ronda en curso. **Empezar de cero**
+  olvida esos nombres y vuelve a preguntar la cantidad de jugadores. Si los datos guardados no son
+  válidos, se ignoran.
 - Antes de repartir roles, todos los participantes deben tener un nombre no vacío y único
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
   agregar o eliminar participantes, respetando el mínimo y máximo.
