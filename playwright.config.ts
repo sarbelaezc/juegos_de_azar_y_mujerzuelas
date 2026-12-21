@@ -12,7 +12,7 @@ export default defineConfig({
   // Una referencia visual por sistema operativo: las fuentes se dibujan distinto en cada uno.
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}-{platform}{ext}',
   expect: {
-    toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.001 },
+    toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.001, threshold: 0.02 },
   },
   use: {
     baseURL: `http://localhost:${port}`,

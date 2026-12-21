@@ -186,6 +186,9 @@ backend.
   acción dentro de la tarjeta. Evita anidar enlaces u otros controles interactivos en ella.
 - Las tarjetas muestran información breve y útil, como el número de participantes, y tienen un
   indicador visible de que se puede entrar al juego.
+- Todas las tarjetas comparten el mismo estilo: ningún juego se resalta sobre los demás. Si en el
+  futuro se destaca uno (por ejemplo, por ser nuevo), debe ir con una etiqueta visible que
+  explique el motivo.
 - El footer del home ofrece un enlace accesible al repositorio oficial de GitHub.
 
 ### Comportamiento que se debe conservar en Charadas
@@ -223,7 +226,9 @@ backend.
   válidos, se ignoran.
 - Antes de repartir roles, todos los participantes deben tener un nombre no vacío y único
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
-  agregar o eliminar participantes, respetando el mínimo y máximo.
+  agregar o eliminar participantes, respetando el mínimo y máximo. Un participante agregado
+  recibe un nombre provisional ("Jugador N") que nunca repite uno en uso, y no se pueden repartir
+  roles mientras haya nombres repetidos.
 - Cada ronda asigna al azar una palabra del banco categorizado, los impostores y una pista para
   cada impostor. Con dos impostores, cada uno recibe una pista distinta de la misma palabra. Las
   palabras no se repiten entre rondas de una misma sesión hasta agotar el banco completo. El banco de `impostor-words.json` debe mantener palabras únicas y dos pistas

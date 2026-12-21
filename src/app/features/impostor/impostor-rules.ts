@@ -52,6 +52,16 @@ export function hasDuplicateNames(names: readonly string[]): boolean {
   return new Set(normalized).size !== normalized.length;
 }
 
+/** Nombre provisional para un participante nuevo: "Jugador N", sin repetir uno en uso. */
+export function defaultPlayerName(players: readonly Player[]): string {
+  const used = new Set(players.map((player) => normalizeName(player.name)));
+  let number = players.length + 1;
+  while (used.has(normalizeName(`Jugador ${number}`))) {
+    number += 1;
+  }
+  return `Jugador ${number}`;
+}
+
 /** Índices de los nombres vacíos o repetidos, para marcarlos como inválidos. */
 export function invalidNameIndexes(drafts: readonly string[]): ReadonlySet<number> {
   const normalized = drafts.map(normalizeName);

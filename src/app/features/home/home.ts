@@ -8,7 +8,6 @@ interface GameCard {
   icon: string;
   status: string;
   route: string;
-  highlighted: boolean;
 }
 
 @Component({
@@ -25,7 +24,6 @@ export class Home {
       icon: '🎭',
       status: '2+ jugadores',
       route: '/charadas',
-      highlighted: true,
     },
     {
       name: 'Impostor',
@@ -33,7 +31,6 @@ export class Home {
       icon: '🕵️',
       status: '3–12 jugadores',
       route: '/impostor',
-      highlighted: false,
     },
   ];
   protected readonly gameCountLabel = `${String(this.games.length).padStart(2, '0')} juegos`;
