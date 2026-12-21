@@ -73,22 +73,15 @@
         </p>
         <button
           data-testid="charades-card-button"
-          class="flip-card reveal-card my-8 w-full text-center sm:my-10"
+          appHoldToReveal
+          class="flip-card my-8 w-full text-center sm:my-10"
           [class.word-change-a]="wordAnimation()"
           [class.word-change-b]="!wordAnimation()"
           type="button"
           aria-describedby="charades-card-help"
           [attr.aria-pressed]="revealed()"
-          (pointerdown)="revealWord($event)"
-          (pointerup)="hideWord()"
-          (pointercancel)="hideWord()"
-          (pointerleave)="hideWord()"
-          (lostpointercapture)="hideWord()"
-          (keydown)="revealWordWithKeyboard($event)"
-          (keyup)="hideWordWithKeyboard($event)"
-          (blur)="hideWord()"
-          aria-live="polite"
-          aria-atomic="true"
+          (holdStart)="revealWord()"
+          (holdEnd)="hideWord()"
         >
           <span
             class="flip-card-inner"

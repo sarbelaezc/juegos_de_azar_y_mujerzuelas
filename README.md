@@ -42,7 +42,8 @@ npm test -- --watch=false
 ```
 
 La compilación de producción se genera en `dist/juegos-de-reunion/browser/`, que es la carpeta
-que debe publicarse en el hosting. Las pruebas usan Vitest y se encuentran en `src/app/app.spec.ts`.
+que debe publicarse en el hosting. Las pruebas usan Vitest y cada pantalla tiene su archivo `*.spec.ts`
+junto a su componente.
 
 Durante el desarrollo también puedes ejecutar:
 
@@ -66,12 +67,12 @@ npm test
 └── src/
     ├── app/
     │   ├── app.routes.ts             # Rutas con carga diferida
-    │   ├── app.spec.ts               # Pruebas de interfaz y flujos de juego
     │   ├── features/
-    │   │   ├── home/                 # Portada y catálogo de juegos
-    │   │   ├── charadas/             # Juego y banco por dificultad
-    │   │   └── impostor/             # Participantes, reparto, votación y resultados
+    │   │   ├── home/                 # Portada, catálogo de juegos y sus pruebas
+    │   │   ├── charadas/             # Juego, banco por dificultad y pruebas
+    │   │   └── impostor/             # Participantes, reparto, votación, resultados y pruebas
     │   └── shared/
+    │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       └── site-header/          # Encabezado compartido
     ├── index.html
     ├── main.ts
@@ -116,7 +117,7 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   Las consignas deben ser breves (máximo seis palabras) y fáciles de representar. Fácil e
   intermedio usan palabras o frases cortas; difícil puede incluir refranes y expresiones
   conocidas. Al añadir o modificar estas reglas, actualizar las pruebas de
-  `src/app/app.spec.ts`, que cubren el banco, el revelado, la cancelación, el uso de teclado, la
+  `src/app/features/charadas/charadas.spec.ts`, que cubren el banco, el revelado, la cancelación, el uso de teclado, la
   ausencia de repeticiones y el reinicio.
 
 ### Comportamiento que se debe conservar en Impostor
@@ -148,7 +149,7 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
 - Los resultados deben resaltar quién era realmente impostor, contemplar empates, distinguir
   cuando se atrapa solo a uno de dos impostores, usar singular o plural según la cantidad de
   impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante la revisión privada.
-- Al cambiar estas reglas, actualizar las pruebas en `src/app/app.spec.ts` para cubrir límites
+- Al cambiar estas reglas, actualizar las pruebas en `src/app/features/impostor/impostor.spec.ts` para cubrir límites
   de participantes, nombres duplicados, asignación de roles, pista, privacidad y ocultamiento,
   reordenamiento, eliminación, suma y resta de votos, empates, resultados con uno o dos impostores
   (incluida la captura parcial), pistas distintas por impostor y palabras sin repetición entre rondas.
@@ -189,6 +190,13 @@ El archivo [`netlify.toml`](netlify.toml) configura el comando `npm run build`, 
 `dist/juegos-de-reunion/browser` y la regla de fallback para que las rutas de Angular funcionen
 al abrirse o recargarse directamente. La aplicación no necesita backend, funciones, plugins ni
 variables secretas.
+
+También define cabeceras de seguridad para todo el sitio (Content-Security-Policy,
+`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`). La CSP
+solo permite scripts propios del sitio, por eso `angular.json` desactiva `inlineCritical`: esa
+optimización carga el CSS con un manejador `onload` en línea que la CSP bloquearía y dejaría la
+página sin estilos. Si se agregan recursos externos (fuentes, imágenes o analítica), hay que
+ampliar la CSP en `netlify.toml`.
 
 ### Sitio publicado
 
