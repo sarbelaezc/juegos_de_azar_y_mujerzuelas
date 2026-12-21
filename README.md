@@ -102,6 +102,11 @@ backend.
 - La aplicación es una PWA: se puede instalar desde el navegador del celular y, después de la
   primera visita, funciona sin conexión. El service worker de Angular (`ngsw-config.json`) guarda
   la aplicación completa; solo se activa en la compilación de producción.
+- Netlify inyecta un comentario y un script en `index.html` al servirlo, lo que rompería la
+  verificación de hashes del service worker y desactivaría el uso sin conexión. Por eso
+  `npm run build` ejecuta `scripts/ngsw-index-sin-hash.mjs`, que quita de `ngsw.json` solo el hash
+  de `/index.html`; los JS y CSS siguen verificándose. Compila siempre con `npm run build`, no con
+  `ng build` directamente.
 - Al publicar una versión nueva, quien ya tenga la aplicación la recibe en la siguiente visita:
   el service worker la descarga en segundo plano y la usa al volver a abrirla.
 - `public/manifest.webmanifest` define nombre, colores e íconos (`public/icons/`, con una
