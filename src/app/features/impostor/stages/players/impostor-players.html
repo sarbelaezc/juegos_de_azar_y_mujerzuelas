@@ -1,0 +1,123 @@
+<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
+  <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2 class="mb-1 text-lg font-bold text-ink">Orden de participantes</h2>
+      <p class="mb-0 text-sm text-muted">Ajusta los nombres y el orden antes de repartir los roles.</p>
+    </div>
+    <button
+      class="min-h-11 shrink-0 self-start rounded-lg px-3 text-sm font-semibold text-accent-dark underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.startOver()"
+    >
+      Empezar de cero
+    </button>
+  </div>
+
+  @if (game.roundNotice()) {
+    <p class="mb-4 rounded-xl border border-amber-900/10 bg-amber-50 px-4 py-3 text-sm font-semibold text-accent-dark" role="status">
+      {{ game.roundNotice() }}
+    </p>
+  }
+
+  <ol class="space-y-2" aria-label="Participantes en orden de turno">
+    @for (player of game.players(); track player.id; let index = $index) {
+      <li class="grid min-h-14 grid-cols-1 gap-2 rounded-xl border border-line bg-white p-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        @if (game.editingPlayerId() === player.id) {
+          <div class="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <label class="sr-only" [for]="'edit-player-' + player.id">Editar nombre de {{ player.name }}</label>
+            <input
+              class="min-w-0 rounded-lg border border-line-strong px-3 py-2 text-sm text-ink outline-none focus-visible:border-accent-dark focus-visible:ring-2 focus-visible:ring-amber-200"
+              [id]="'edit-player-' + player.id"
+              [formControl]="editName"
+              [attr.maxlength]="30"
+              (input)="game.errorMessage.set('')"
+              (keydown.enter)="saveEditing()"
+            />
+            <button
+              class="min-h-11 rounded-lg px-3 py-2 text-sm font-bold text-accent-dark hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-accent-dark"
+              type="button"
+              (click)="saveEditing()"
+            >
+              Guardar
+            </button>
+            <button
+              class="min-h-11 rounded-lg px-2 py-2 text-sm text-muted hover:bg-page focus-visible:outline-2 focus-visible:outline-accent-dark"
+              type="button"
+              aria-label="Cancelar edición"
+              (click)="game.cancelEditing()"
+            >
+              Cancelar
+            </button>
+          </div>
+        } @else {
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="w-8 shrink-0 text-center text-xs font-bold tabular-nums text-muted">{{ index + 1 }}</span>
+            <span class="min-w-0 flex-1 truncate font-semibold text-ink">{{ player.name }}</span>
+          </div>
+          <div class="flex items-center justify-end gap-1">
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-page hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Mover a ' + player.name + ' hacia arriba'"
+              [disabled]="index === 0"
+              (click)="game.movePlayer(index, -1)"
+            >
+              <span aria-hidden="true">↑</span>
+            </button>
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-page hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-dark disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Mover a ' + player.name + ' hacia abajo'"
+              [disabled]="index === game.players().length - 1"
+              (click)="game.movePlayer(index, 1)"
+            >
+              <span aria-hidden="true">↓</span>
+            </button>
+            <button
+              class="min-h-11 rounded-lg px-3 text-xs font-semibold text-accent-dark hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-accent-dark"
+              type="button"
+              [attr.aria-label]="'Editar a ' + player.name"
+              (click)="game.startEditing(player)"
+            >
+              Editar
+            </button>
+            <button
+              class="grid size-11 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-35 sm:size-9"
+              type="button"
+              [attr.aria-label]="'Eliminar a ' + player.name"
+              [disabled]="game.players().length <= game.minPlayers"
+              (click)="game.removePlayer(player.id)"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (game.errorMessage()) {
+    <p class="mb-0 mt-3 text-sm font-semibold text-red-700" role="alert">{{ game.errorMessage() }}</p>
+  }
+  @if (game.players().length <= game.minPlayers) {
+    <p class="mb-0 mt-3 text-xs text-muted">Se necesitan al menos {{ game.minPlayers }} jugadores para empezar.</p>
+  }
+
+  <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+    <button
+      class="rounded-xl border border-line-strong bg-white px-4 py-3 text-sm font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark disabled:opacity-40"
+      type="button"
+      [disabled]="game.players().length >= game.maxPlayers"
+      (click)="game.addPlayer()"
+    >
+      + Agregar jugador
+    </button>
+    <button
+      class="flex-1 rounded-xl bg-accent-dark px-5 py-3 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.startRound()"
+    >
+      Repartir roles
+    </button>
+  </div>
+</div>

@@ -6,14 +6,15 @@ servidores propios.
 
 ## Tecnologías
 
-- Angular 21 y TypeScript.
+- Angular 22 y TypeScript.
 - Tailwind CSS 4.
 - npm y Angular CLI.
 - Netlify para el despliegue estático opcional.
 
 ## Requisitos
 
-- Node.js 20.19 o posterior (también se admiten Node.js 22.12 o posterior y 24 o posterior).
+- Node.js 22.22.3 o posterior dentro de la versión 22, 24.15.0 o posterior dentro de la 24, o 26
+  o posterior.
 - npm, incluido con Node.js.
 - Git para clonar el repositorio y contribuir.
 
@@ -61,18 +62,26 @@ npm test
 .
 ├── .github/
 │   └── copilot-instructions.md       # Convenciones de desarrollo
-├── netlify.toml                      # Compilación, publicación y rutas SPA
+├── netlify.toml                      # Compilación, publicación, rutas SPA y cabeceras
+├── ngsw-config.json                  # Qué guarda el service worker para usar sin conexión
 ├── public/
-│   └── favicon.svg                   # Ícono del sitio, servido también en Netlify
+│   ├── favicon.svg                   # Ícono del sitio, servido también en Netlify
+│   ├── icons/                        # Íconos de la PWA
+│   ├── manifest.webmanifest          # Datos para instalar la aplicación
+│   └── og-image.png                  # Imagen de vista previa al compartir el enlace
 └── src/
     ├── app/
     │   ├── app.routes.ts             # Rutas con carga diferida
     │   ├── features/
     │   │   ├── home/                 # Portada, catálogo de juegos y sus pruebas
     │   │   ├── charadas/             # Juego, banco por dificultad y pruebas
-    │   │   └── impostor/             # Participantes, reparto, votación, resultados y pruebas
+    │   │   └── impostor/             # Juego de Impostor y sus pruebas
+    │   │       ├── impostor-game.ts      # Estado y reglas de la partida (servicio)
+    │   │       └── stages/               # Una pantalla por etapa: configuración, participantes,
+    │   │                                 # reparto, debate, votación y resultados
     │   └── shared/
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
+    │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
     │       └── site-header/          # Encabezado compartido
     ├── index.html
     ├── main.ts
@@ -83,8 +92,23 @@ Los bancos de palabras están junto a su juego: `src/app/features/charadas/chara
 y `src/app/features/impostor/impostor-words.json`. El banco de Impostor se organiza por
 categorías y cada palabra contiene varias pistas.
 
-Los nombres y el estado de una partida se mantienen en el dispositivo mientras la aplicación
-está abierta; no se sincronizan con otros dispositivos ni se guardan en una cuenta o backend.
+El estado de una partida se mantiene en el dispositivo mientras la aplicación está abierta. Los
+nombres de los participantes de Impostor se guardan en el navegador (`localStorage`) para
+recuperarlos al recargar; nada se sincroniza con otros dispositivos ni se guarda en una cuenta o
+backend.
+
+### Instalación, uso sin conexión y vista previa
+
+- La aplicación es una PWA: se puede instalar desde el navegador del celular y, después de la
+  primera visita, funciona sin conexión. El service worker de Angular (`ngsw-config.json`) guarda
+  la aplicación completa; solo se activa en la compilación de producción.
+- Al publicar una versión nueva, quien ya tenga la aplicación la recibe en la siguiente visita:
+  el service worker la descarga en segundo plano y la usa al volver a abrirla.
+- `public/manifest.webmanifest` define nombre, colores e íconos (`public/icons/`, con una
+  versión adaptable `maskable`). `public/apple-touch-icon.png` es el ícono para iOS.
+- `src/index.html` incluye la descripción y las etiquetas Open Graph para que el enlace muestre
+  título e imagen (`public/og-image.png`, 1200×630) al compartirlo. Si cambia el dominio,
+  actualiza `og:url` y `og:image`, que deben ser direcciones absolutas.
 
 ### Comportamiento que se debe conservar en el catálogo
 
@@ -111,6 +135,8 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
 - El botón **Siguiente palabra** solo se habilita después de revelar la palabra actual al menos
   una vez. Después puede ocultarse al soltarla y avanzar sin mostrarla de nuevo; no debe
   introducir repeticiones. Al agotarse el banco, se informa que la partida terminó.
+- Mientras hay una partida en curso, la pantalla se mantiene encendida (Wake Lock API) y se
+  libera al volver a elegir dificultad o salir. En navegadores sin soporte no hace nada.
 - **Jugar de nuevo** mezcla y reinicia el banco completo de la dificultad actual; **Cambiar
   dificultad** permite volver a elegir el nivel y comenzar una nueva partida.
 - Los bancos de `charades-words.json` deben contener palabras únicas dentro de cada dificultad.
@@ -126,6 +152,10 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   cuántos impostores habrá: uno con 3 a 6 jugadores y dos con 7 a 12.
 - El mínimo de 3 permite jugar con un impostor y dos participantes restantes. El máximo de 12
   es un límite de diseño para mantener manejable una partida en un solo dispositivo.
+- Los nombres de los participantes se recuerdan en el dispositivo: al recargar o volver a abrir
+  el juego se retoma en la lista de participantes, nunca en una ronda en curso. **Empezar de cero**
+  olvida esos nombres y vuelve a preguntar la cantidad de jugadores. Si los datos guardados no son
+  válidos, se ignoran.
 - Antes de repartir roles, todos los participantes deben tener un nombre no vacío y único
   (ignorando mayúsculas, minúsculas y espacios adicionales). Se deben poder editar, ordenar,
   agregar o eliminar participantes, respetando el mínimo y máximo.
@@ -143,6 +173,9 @@ está abierta; no se sincronizan con otros dispositivos ni se guardan en una cue
   su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
   se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
   nuevo antes de continuar.
+- Desde el reparto de roles hasta los resultados, la pantalla se mantiene encendida (Wake Lock
+  API) para que no se apague mientras el dispositivo pasa de mano en mano; se libera al volver a
+  los participantes o salir del juego.
 - Tras el reparto, el grupo puede debatir y pasar a una votación pública por participante.
   Deben permitirse entre cero y tantos votos por persona como jugadores haya, el total no puede
   superar el número de participantes y no se puede finalizar una votación vacía.

@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Impostor } from './impostor';
 import IMPOSTOR_WORDS from './impostor-words.json';
+import { installFakeWakeLock } from '../../../testing/fake-wake-lock';
+
+beforeEach(() => localStorage.clear());
 
 describe('Impostor page', () => {
   it('should render the Impostor page', async () => {
@@ -104,6 +107,93 @@ describe('Impostor game', () => {
       await clickButton(`Agregar un voto a ${name}`);
     }
   }
+
+  async function reloadPage(): Promise<void> {
+    fixture.destroy();
+    fixture = TestBed.createComponent(Impostor);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    compiled = fixture.nativeElement as HTMLElement;
+  }
+
+  function participantNames(): string[] {
+    return Array.from(
+      compiled.querySelectorAll('ol[aria-label="Participantes en orden de turno"] li'),
+    ).map((item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+  }
+
+  it('should remember the participants after reloading the page', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Beto hacia arriba"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await reloadPage();
+
+    expect(compiled.textContent).toContain('Orden de participantes');
+    expect(participantNames().map((name) => name.match(/(Ana|Beto|Cami|Diego)/)?.[0])).toEqual([
+      'Beto',
+      'Ana',
+      'Cami',
+      'Diego',
+    ]);
+  });
+
+  it('should forget saved participants when starting over', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Empezar de cero');
+
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+    await reloadPage();
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+  });
+
+  it('should ignore invalid saved participants', async () => {
+    localStorage.setItem('impostor.participantes', '["Ana"," ana ","Beto"]');
+    await reloadPage();
+
+    expect(compiled.textContent).toContain('¿Cuántos van a jugar?');
+  });
+
+  it('should keep the screen awake from dealing roles until the results', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      expect(wakeLock.isHeld()).toBe(false);
+
+      await clickButton('Repartir roles');
+      expect(wakeLock.request).toHaveBeenCalledWith('screen');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await dealAllRoles(3);
+      await clickButton('Iniciar votación');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      await addVotes('Ana', 1);
+      await clickButton('Ver resultado');
+      await clickButton('Editar participantes');
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
+  });
+
+  it('should release the screen when leaving the game', async () => {
+    const wakeLock = installFakeWakeLock();
+
+    try {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      expect(wakeLock.isHeld()).toBe(true);
+
+      fixture.destroy();
+      await Promise.resolve();
+      expect(wakeLock.isHeld()).toBe(false);
+    } finally {
+      wakeLock.uninstall();
+    }
+  });
 
   it('should ask for player count before names', async () => {
     expect(compiled.textContent).toContain('¿Cuántos van a jugar?');

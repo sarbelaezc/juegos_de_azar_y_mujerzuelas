@@ -1,0 +1,64 @@
+<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
+  <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación completada</p>
+  <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl">{{ game.resultSummary().title }}</h2>
+  <p class="mb-5 text-sm leading-6 text-muted">{{ game.resultSummary().description }}</p>
+
+  <ol class="mb-6 space-y-2" aria-label="Votos recibidos por participante">
+    @for (entry of game.voteTally(); track entry.id) {
+      <li
+        class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3 text-sm sm:px-4"
+        [class.border]="game.isImpostor(entry)"
+        [class.border-red-200]="game.isImpostor(entry)"
+        [class.bg-red-50]="game.isImpostor(entry)"
+        [class.bg-page]="!game.isImpostor(entry)"
+      >
+        <span class="flex min-w-0 items-center gap-2 font-semibold text-ink">
+          <span class="min-w-0 truncate">{{ entry.name }}</span>
+          @if (game.isImpostor(entry)) {
+            <span class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[0.65rem] font-bold text-red-800">Impostor</span>
+          }
+        </span>
+        <span class="whitespace-nowrap text-right text-muted">{{ entry.votes }} {{ entry.votes === 1 ? 'voto' : 'votos' }}</span>
+      </li>
+    }
+  </ol>
+
+  @if (game.answerRevealed()) {
+    <div class="mb-6 rounded-xl bg-amber-50 p-5 text-center" aria-live="polite">
+      <p class="mb-1 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">La palabra era</p>
+      <p class="mb-3 break-words font-display text-3xl font-medium text-ink">{{ game.secretWord()?.word }}</p>
+      <p class="mb-0 text-sm text-muted">
+        @if (game.impostorCount() === 1) {
+          El impostor era <span class="font-bold text-ink">{{ game.impostorName() }}</span>.
+        } @else {
+          Los impostores eran <span class="font-bold text-ink">{{ game.impostorName() }}</span>.
+        }
+      </p>
+    </div>
+  } @else {
+    <button
+      class="mb-6 w-full rounded-xl border border-line-strong bg-white px-5 py-3 font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.revealAnswer()"
+    >
+      Revelar solución
+    </button>
+  }
+
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <button
+      class="flex-1 rounded-xl bg-accent-dark px-5 py-3 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.startRound()"
+    >
+      Nueva ronda
+    </button>
+    <button
+      class="rounded-xl border border-line-strong bg-white px-5 py-3 font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      type="button"
+      (click)="game.returnToPlayers()"
+    >
+      Editar participantes
+    </button>
+  </div>
+</div>
