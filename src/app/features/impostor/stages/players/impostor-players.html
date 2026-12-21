@@ -1,4 +1,4 @@
-<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
+<div class="card p-5 shadow-card sm:p-7">
   <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
     <div>
       <h2 class="mb-1 text-lg font-bold text-ink">Orden de participantes</h2>
@@ -105,7 +105,7 @@
 
   <div class="mt-5 flex flex-col gap-3 sm:flex-row">
     <button
-      class="rounded-xl border border-line-strong bg-white px-4 py-3 text-sm font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark disabled:opacity-40"
+      class="btn-secondary px-4 text-sm disabled:opacity-40"
       type="button"
       [disabled]="game.players().length >= game.maxPlayers"
       (click)="game.addPlayer()"
@@ -113,7 +113,7 @@
       + Agregar jugador
     </button>
     <button
-      class="flex-1 rounded-xl bg-accent-dark px-5 py-3 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      class="flex-1 btn-primary"
       type="button"
       (click)="game.startRound()"
     >

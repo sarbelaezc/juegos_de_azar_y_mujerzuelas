@@ -57,10 +57,16 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
 
+## Project Architecture
+
+- Follow the game architecture described in the README ("Arquitectura de un juego"): a container component with a `@switch` per stage, a `<game>-game.ts` service holding the state with signals and provided by the container, pure rules in `<game>-rules.ts` with unit tests, and one component per stage under `stages/`.
+- Never call `Math.random` directly: inject the `RANDOM` token from `shared/random` and pass it to the rules; use `drawRandom` and `shuffle` from the same module.
+- Reuse the shared style classes in `src/styles.css` (`btn-primary`, `btn-secondary`, `btn-stepper`, `card`, `shadow-card`) instead of copying long Tailwind class strings.
+
 ## Project Requirements and Development Workflow
 
 - Treat the README as the source of truth for the project's documented features, behaviors, and contribution workflow.
 - Before changing or extending a feature, read its requirements in the README and preserve every established behavior unless the user explicitly requests a change.
 - Document every new user-facing feature or functionality in the README in the same change. Keep its feature requirements current when behavior is intentionally changed or removed.
 - Add or update tests for new functionality and existing behaviors affected by a change. Keep the README's documented behavior and the tests consistent.
-- Follow the contribution workflow in the README: create feature branches from `develop`, use focused changes and clear Conventional Commit messages, run `npm test -- --watch=false` and `npm run build` before opening a pull request, and target feature pull requests at `develop`. Promote approved releases from `develop` to `main`.
+- Follow the contribution workflow in the README: create feature branches from `develop`, use focused changes and clear Conventional Commit messages, run `npm run verify` (unit tests, production build and end-to-end tests) locally before opening a pull request to `develop`, since CI only runs on pull requests to `main`, and target feature pull requests at `develop`. Promote approved releases from `develop` to `main`.

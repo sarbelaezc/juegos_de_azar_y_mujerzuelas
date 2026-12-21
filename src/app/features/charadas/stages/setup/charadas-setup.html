@@ -1,0 +1,38 @@
+<div class="rounded-2xl border border-amber-900/10 bg-gradient-to-br from-white to-amber-50/70 p-4 shadow-[0_18px_50px_rgb(49_41_28_/_7%)] sm:p-7">
+  <div class="mb-4">
+    <h2 class="block text-base font-bold text-ink">Elige la dificultad</h2>
+  </div>
+
+  <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Seleccionar dificultad">
+    @for (option of game.difficulties; track option.value) {
+      <button
+        class="min-h-11 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
+        [class.border-accent-dark]="game.difficulty() === option.value"
+        [class.bg-amber-100]="game.difficulty() === option.value"
+        [class.text-accent-dark]="game.difficulty() === option.value"
+        [class.border-line]="game.difficulty() !== option.value"
+        [class.bg-white]="game.difficulty() !== option.value"
+        [class.text-ink]="game.difficulty() !== option.value"
+        [attr.aria-pressed]="game.difficulty() === option.value"
+        type="button"
+        (click)="game.setDifficulty(option.value)"
+      >
+        <span class="block text-sm font-bold">{{ option.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="mt-4 min-h-14 rounded-xl border border-amber-900/10 bg-white/75 px-4 py-3">
+    <p class="mb-0 text-sm leading-6 text-muted">{{ game.difficultyDescription() }}</p>
+  </div>
+  <p class="mb-0 mt-3 text-xs text-muted">
+    <span class="font-bold text-accent-dark">{{ game.bankSize() }} palabras</span> disponibles · no se repiten hasta terminar el banco.
+  </p>
+  <button
+    class="mt-6 w-full btn-primary py-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md"
+    type="button"
+    (click)="game.startGame()"
+  >
+    Empezar a jugar
+  </button>
+</div>

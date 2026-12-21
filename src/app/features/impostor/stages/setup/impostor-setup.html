@@ -1,11 +1,11 @@
 @if (game.stage() === 'count') {
-  <div class="rounded-2xl border border-line bg-surface p-4 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7">
+  <div class="card p-4 shadow-card sm:p-7">
     <h2 class="mb-1 text-lg font-bold text-ink">¿Cuántos van a jugar?</h2>
     <p class="mb-5 text-sm text-muted">Se necesitan entre {{ game.minPlayers }} y {{ game.maxPlayers }} personas.</p>
   
     <div class="flex items-center justify-center gap-6">
       <button
-        class="grid size-12 place-items-center rounded-xl border border-line-strong bg-white text-2xl font-semibold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:opacity-40"
+        class="btn-stepper"
         type="button"
         aria-label="Quitar un jugador"
         [disabled]="game.playerCount() <= game.minPlayers"
@@ -17,7 +17,7 @@
         {{ game.playerCount() }}
       </output>
       <button
-        class="grid size-12 place-items-center rounded-xl border border-line-strong bg-white text-2xl font-semibold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:opacity-40"
+        class="btn-stepper"
         type="button"
         aria-label="Agregar un jugador"
         [disabled]="game.playerCount() >= game.maxPlayers"
@@ -38,7 +38,7 @@
     </div>
   
     <button
-      class="mt-7 w-full rounded-xl bg-accent-dark px-5 py-3.5 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      class="mt-7 w-full btn-primary py-3.5"
       type="button"
       (click)="beginNameEntry()"
     >
@@ -46,7 +46,7 @@
     </button>
   </div>
 } @else {
-  <form class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-7" [formGroup]="form" (ngSubmit)="saveNames()">
+  <form class="card p-5 shadow-card sm:p-7" [formGroup]="form" (ngSubmit)="saveNames()">
     <h2 class="mb-1 text-lg font-bold text-ink">¿Quiénes están jugando?</h2>
     <p class="mb-5 text-sm text-muted">Escribe los nombres en el orden en que pasarán el dispositivo.</p>
   
@@ -76,14 +76,14 @@
   
     <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
       <button
-        class="rounded-xl border border-line-strong bg-white px-5 py-3 font-bold text-ink transition hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+        class="btn-secondary"
         type="button"
         (click)="game.stage.set('count')"
       >
         Volver
       </button>
       <button
-        class="flex-1 rounded-xl bg-accent-dark px-5 py-3 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+        class="flex-1 btn-primary"
         type="submit"
       >
         Revisar participantes
