@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build && node scripts/ngsw-index-sin-hash.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots"
   },
   "prettier": {
     "printWidth": 100,
@@ -40,6 +42,8 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",

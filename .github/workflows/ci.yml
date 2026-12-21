@@ -35,3 +35,42 @@ jobs:
 
       - name: Build for production
         run: npm run build
+
+  e2e:
+    name: E2E (accesibilidad, sin conexión y visual)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Build for production
+        run: npm run build
+
+      - name: Run end-to-end tests
+        run: npm run e2e
+
+      # Si falla, sube el informe y las capturas. Cuando falta una referencia visual de Linux,
+      # Playwright la escribe en e2e/__screenshots__ y este artefacto permite revisarla y
+      # añadirla al repositorio.
+      - name: Upload Playwright report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: |
+            playwright-report/
+            test-results/
+            e2e/__screenshots__/
+          retention-days: 7
