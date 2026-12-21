@@ -1,5 +1,5 @@
 @if (game.currentPlayer(); as player) {
-  <div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_10px_30px_rgb(49_41_28_/_3%)] sm:p-8">
+  <div class="card p-5 shadow-card sm:p-8">
     <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">
         Jugador {{ game.reviewTurn() }} de {{ game.players().length }}
@@ -63,7 +63,7 @@
       </div>
     </button>
     <button
-      class="min-h-12 w-full rounded-xl bg-accent-dark px-5 py-3.5 font-bold text-white transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+      class="min-h-12 w-full btn-primary py-3.5"
       type="button"
       (click)="game.passToNextPlayer()"
     >
@@ -71,7 +71,7 @@
     </button>
   </div>
 
-  <section class="mt-4 rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="reveal-order-title">
+  <section class="mt-4 card p-5 sm:p-6" aria-labelledby="reveal-order-title">
     <h2 id="reveal-order-title" class="mb-1 text-base font-bold text-ink">Orden de revisión</h2>
     <p class="mb-4 text-sm text-muted">La persona resaltada está revisando su palabra o rol.</p>
     <ol class="space-y-2">

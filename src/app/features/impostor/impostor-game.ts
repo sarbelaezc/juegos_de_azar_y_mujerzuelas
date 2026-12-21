@@ -1,44 +1,36 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { RANDOM } from '../../shared/random/random';
+import {
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  Player,
+  SecretWord,
+  WordEntry,
+  dealRound,
+  describeOutcome,
+  hasDuplicateNames,
+  impostorCountFor,
+  invalidNameIndexes,
+  nextReviewIndex,
+  normalizeName,
+  votingOutcome,
+} from './impostor-rules';
 import WORDS from './impostor-words.json';
+import { forgetPlayerNames, readSavedPlayerNames, savePlayerNames } from './saved-players';
 
-export interface Player {
-  id: number;
-  name: string;
-}
-
-interface SecretWord {
-  word: string;
-  category: string;
-  hints: Record<number, string>;
-}
-
-interface WordEntry {
-  word: string;
-  hints: readonly string[];
-}
-
+export type { Player } from './impostor-rules';
 export type GameStage = 'count' | 'names' | 'players' | 'reveal' | 'discussion' | 'voting' | 'results';
-type VotingOutcome = 'found' | 'partial' | 'tie' | 'escaped';
 
-interface ResultSummary {
-  title: string;
-  description: string;
-}
-
-export const MIN_PLAYERS = 3;
-export const MAX_PLAYERS = 12;
-const SAVED_PLAYERS_KEY = 'impostor.participantes';
-const TWO_IMPOSTOR_THRESHOLD = 7;
-const WORD_BANK = Object.entries(WORDS).flatMap(([category, entries]) =>
-  (entries as WordEntry[]).map((entry) => ({ ...entry, category })),
+const WORD_BANK: readonly WordEntry[] = Object.entries(WORDS).flatMap(([category, entries]) =>
+  entries.map((entry) => ({ ...entry, category })),
 );
 
-/** Estado y reglas de una partida de Impostor; se provee por cada pantalla de juego. */
+/** Estado de una partida de Impostor; coordina las reglas de impostor-rules con signals. */
 @Injectable()
 export class ImpostorGame {
   readonly minPlayers = MIN_PLAYERS;
   readonly maxPlayers = MAX_PLAYERS;
-  readonly impostorCount = computed(() => this.getImpostorCount(this.playerCount()));
+  readonly impostorCount = computed(() => impostorCountFor(this.playerCount()));
   readonly stage = signal<GameStage>('count');
   readonly playerCount = signal(4);
   readonly players = signal<Player[]>([]);
@@ -73,39 +65,23 @@ export class ImpostorGame {
       votes: this.votes()[player.id] ?? 0,
     }));
   });
-  readonly voteLeaders = computed(() => {
-    const tally = this.voteTally();
-    const highestVoteCount = Math.max(0, ...tally.map((entry) => entry.votes));
-    return tally.filter((entry) => entry.votes === highestVoteCount);
-  });
-  readonly votingOutcome = computed<VotingOutcome>(() => {
-    const leaders = this.voteLeaders();
-    const allImpostorsFound = this.impostorIds().every((id) =>
-      leaders.some((leader) => leader.id === id),
-    );
-    const onlyImpostorsLead = leaders.every((leader) => this.impostorIds().includes(leader.id));
-
-    if (allImpostorsFound && onlyImpostorsLead) {
-      return 'found';
-    }
-    if (onlyImpostorsLead) {
-      return 'partial';
-    }
-    if (leaders.some((leader) => this.impostorIds().includes(leader.id)) &&
-      leaders.some((leader) => !this.impostorIds().includes(leader.id))) {
-      return 'tie';
-    }
-    return 'escaped';
-  });
   readonly resultSummary = computed(() =>
-    this.describeOutcome(this.votingOutcome(), this.impostorIds().length > 1),
+    describeOutcome(
+      votingOutcome(
+        this.votes(),
+        this.players().map((player) => player.id),
+        this.impostorIds(),
+      ),
+      this.impostorIds().length > 1,
+    ),
   );
 
+  private readonly random = inject(RANDOM);
   private nextPlayerId = 1;
   private readonly unusedWordIndexes = signal<readonly number[]>([]);
 
   constructor() {
-    const savedNames = this.readSavedNames();
+    const savedNames = readSavedPlayerNames();
     if (savedNames) {
       this.players.set(savedNames.map((name) => ({ id: this.nextPlayerId++, name })));
       this.playerCount.set(savedNames.length);
@@ -115,7 +91,7 @@ export class ImpostorGame {
     effect(() => {
       const names = this.players().map((player) => player.name);
       if (names.length > 0) {
-        this.writeSavedNames(names);
+        savePlayerNames(names);
       }
     });
   }
@@ -130,11 +106,7 @@ export class ImpostorGame {
     this.errorMessage.set('');
     this.roundNotice.set('');
     this.stage.set('count');
-    try {
-      localStorage.removeItem(SAVED_PLAYERS_KEY);
-    } catch {
-      // Sin almacenamiento disponible (modo privado): no hay nada que borrar.
-    }
+    forgetPlayerNames();
   }
 
   decreasePlayerCount(): void {
@@ -157,7 +129,7 @@ export class ImpostorGame {
       this.errorMessage.set('Escribe el nombre de cada participante para continuar.');
       return false;
     }
-    if (this.hasDuplicateNames(names)) {
+    if (hasDuplicateNames(names)) {
       this.errorMessage.set('Cada participante debe tener un nombre diferente.');
       return false;
     }
@@ -171,12 +143,7 @@ export class ImpostorGame {
 
   /** Índices de los nombres vacíos o repetidos, para marcarlos como inválidos. */
   invalidNameIndexes(drafts: readonly string[]): ReadonlySet<number> {
-    const normalized = drafts.map((name) => this.normalizeName(name));
-    return new Set(
-      normalized.flatMap((name, index) =>
-        !name || normalized.filter((candidate) => candidate === name).length > 1 ? [index] : [],
-      ),
-    );
+    return invalidNameIndexes(drafts);
   }
 
   startEditing(player: Player): void {
@@ -192,7 +159,7 @@ export class ImpostorGame {
       return false;
     }
     if (this.players().some((player) =>
-      player.id !== playerId && this.normalizeName(player.name) === this.normalizeName(name),
+      player.id !== playerId && normalizeName(player.name) === normalizeName(name),
     )) {
       this.errorMessage.set('Ya existe un participante con ese nombre.');
       return false;
@@ -271,30 +238,10 @@ export class ImpostorGame {
       return;
     }
 
-    const shuffledPlayers = [...players];
-    for (let index = shuffledPlayers.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffledPlayers[index], shuffledPlayers[swapIndex]] = [
-        shuffledPlayers[swapIndex],
-        shuffledPlayers[index],
-      ];
-    }
-    const selectedWord = WORD_BANK[this.drawWordIndex()];
-    const firstHintIndex = Math.floor(Math.random() * selectedWord.hints.length);
-    const impostorIds = shuffledPlayers
-      .slice(0, this.getImpostorCount(players.length))
-      .map((player) => player.id);
-    this.impostorIds.set(impostorIds);
-    this.secretWord.set({
-      word: selectedWord.word,
-      category: selectedWord.category,
-      hints: Object.fromEntries(
-        impostorIds.map((id, position) => [
-          id,
-          selectedWord.hints[(firstHintIndex + position) % selectedWord.hints.length],
-        ]),
-      ),
-    });
+    const round = dealRound(players, this.unusedWordIndexes(), WORD_BANK, this.random);
+    this.unusedWordIndexes.set(round.remainingWordIndexes);
+    this.impostorIds.set(round.impostorIds);
+    this.secretWord.set(round.secretWord);
     this.currentPlayerIndex.set(0);
     this.reviewedPlayerIds.set(new Set());
     this.cardRevealed.set(false);
@@ -322,7 +269,7 @@ export class ImpostorGame {
     }
     this.reviewedPlayerIds.set(reviewed);
 
-    const nextIndex = this.players().findIndex((player) => !reviewed.has(player.id));
+    const nextIndex = nextReviewIndex(this.players(), reviewed);
     if (nextIndex === -1) {
       this.stage.set('discussion');
       return;
@@ -386,88 +333,5 @@ export class ImpostorGame {
 
   hintFor(player: Player): string {
     return this.secretWord()?.hints[player.id] ?? '';
-  }
-
-  private drawWordIndex(): number {
-    const available =
-      this.unusedWordIndexes().length > 0
-        ? this.unusedWordIndexes()
-        : WORD_BANK.map((_, index) => index);
-    const position = Math.floor(Math.random() * available.length);
-    this.unusedWordIndexes.set(available.filter((_, index) => index !== position));
-    return available[position];
-  }
-
-  private describeOutcome(outcome: VotingOutcome, twoImpostors: boolean): ResultSummary {
-    switch (outcome) {
-      case 'found':
-        return twoImpostors
-          ? {
-              title: '¡Encontraron a todos!',
-              description: 'Los impostores recibieron los votos más altos.',
-            }
-          : {
-              title: '¡Encontraron al impostor!',
-              description: 'El impostor recibió la mayor cantidad de votos.',
-            };
-      case 'partial':
-        return {
-          title: 'Atraparon a uno de los impostores',
-          description: 'Uno recibió la mayor cantidad de votos, pero el otro pasó desapercibido.',
-        };
-      case 'tie':
-        return {
-          title: 'La votación quedó empatada',
-          description: twoImpostors
-            ? 'No hubo un acuerdo claro para identificar a todos los impostores.'
-            : 'No hubo un acuerdo claro para identificar al impostor.',
-        };
-      case 'escaped':
-        return twoImpostors
-          ? {
-              title: 'Los impostores escaparon',
-              description: 'El grupo no identificó a ninguno de los impostores.',
-            }
-          : { title: 'El impostor escapó', description: 'El grupo no identificó al impostor.' };
-    }
-  }
-
-  private readSavedNames(): string[] | null {
-    try {
-      const value: unknown = JSON.parse(localStorage.getItem(SAVED_PLAYERS_KEY) ?? 'null');
-      if (
-        !Array.isArray(value) ||
-        value.length < MIN_PLAYERS ||
-        value.length > MAX_PLAYERS ||
-        !value.every((name) => typeof name === 'string' && name.trim().length > 0)
-      ) {
-        return null;
-      }
-      const names = value.map((name: string) => name.trim());
-      return this.hasDuplicateNames(names) ? null : names;
-    } catch {
-      return null;
-    }
-  }
-
-  private writeSavedNames(names: readonly string[]): void {
-    try {
-      localStorage.setItem(SAVED_PLAYERS_KEY, JSON.stringify(names));
-    } catch {
-      // Sin almacenamiento disponible: la partida sigue, solo que no se recordará.
-    }
-  }
-
-  private getImpostorCount(playerCount: number): number {
-    return playerCount >= TWO_IMPOSTOR_THRESHOLD ? 2 : 1;
-  }
-
-  private hasDuplicateNames(names: readonly string[]): boolean {
-    const normalizedNames = names.map((name) => this.normalizeName(name));
-    return new Set(normalizedNames).size !== normalizedNames.length;
-  }
-
-  private normalizeName(name: string): string {
-    return name.trim().replace(/\s+/g, ' ').normalize('NFC').toLocaleLowerCase('es');
   }
 }

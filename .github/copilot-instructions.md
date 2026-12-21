@@ -57,6 +57,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
 
+## Project Architecture
+
+- Follow the game architecture described in the README ("Arquitectura de un juego"): a container component with a `@switch` per stage, a `<game>-game.ts` service holding the state with signals and provided by the container, pure rules in `<game>-rules.ts` with unit tests, and one component per stage under `stages/`.
+- Never call `Math.random` directly: inject the `RANDOM` token from `shared/random` and pass it to the rules; use `drawRandom` and `shuffle` from the same module.
+- Reuse the shared style classes in `src/styles.css` (`btn-primary`, `btn-secondary`, `card`, `shadow-card`) instead of copying long Tailwind class strings.
+
 ## Project Requirements and Development Workflow
 
 - Treat the README as the source of truth for the project's documented features, behaviors, and contribution workflow.
