@@ -190,6 +190,23 @@ describe('Charadas game', () => {
     }
   });
 
+  it('should move focus to the card when the game starts and back to the setup heading', async () => {
+    const button = (text: string) =>
+      Array.from(compiled.querySelectorAll('button')).find((candidate) =>
+        candidate.textContent?.includes(text),
+      );
+
+    button('Empezar a jugar')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('charades-card-button');
+
+    button('Cambiar dificultad')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.activeElement?.textContent?.trim()).toBe('Elige la dificultad');
+  });
+
   it('should update the selected difficulty and word bank size', async () => {
     const intermediateButton = Array.from(compiled.querySelectorAll('button'))
       .find((button) => button.textContent?.includes('Intermedio'));

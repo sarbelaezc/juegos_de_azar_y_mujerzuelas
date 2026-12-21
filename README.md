@@ -100,6 +100,7 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
 │   ├── favicon.svg                   # Ícono del sitio, servido también en Netlify
 │   ├── icons/                        # Íconos de la PWA
 │   ├── manifest.webmanifest          # Datos para instalar la aplicación
+│   ├── robots.txt                    # Permite indexar el sitio
 │   └── og-image.png                  # Imagen de vista previa al compartir el enlace
 └── src/
     ├── app/
@@ -109,6 +110,7 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
     │   │   ├── charadas/             # Juego con el patrón descrito en "Arquitectura de un juego"
     │   │   └── impostor/             # Ídem; además, saved-players.ts guarda los participantes
     │   └── shared/
+    │       ├── focus/                # Foco al cambiar de etapa o de página
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       ├── random/               # Azar inyectable (RANDOM), sacar sin repetir y mezclar
     │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
@@ -145,6 +147,10 @@ juegos nuevos:
 - **Estado:** el servicio coordina reglas y signals; los componentes de etapa solo muestran el
   estado y llaman a sus métodos. Lo que use el navegador (almacenamiento, Wake Lock) va en un
   archivo o servicio propio, no en las reglas.
+- **Foco y títulos:** el contenedor llama a `focusOnStageChange` (`shared/focus`) y cada etapa
+  marca con `data-stage-focus` el elemento que recibe el foco al llegar a ella, normalmente su
+  título. Cada ruta declara su `title` en `app.routes.ts` ("<Juego> · Juegos de reunión"); al
+  navegar entre páginas el foco va al `h1`.
 - **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de `styles.css` en vez
   de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen) con utilidades.
 
@@ -174,6 +180,14 @@ backend.
 - `src/index.html` incluye la descripción y las etiquetas Open Graph para que el enlace muestre
   título e imagen (`public/og-image.png`, 1200×630) al compartirlo. Si cambia el dominio,
   actualiza `og:url` y `og:image`, que deben ser direcciones absolutas.
+
+### Accesibilidad que se debe conservar
+
+- Al cambiar de pantalla o de etapa, el foco va a la pantalla nueva (su título o, en Charadas, la
+  tarjeta), para que quien usa teclado o lector de pantalla no vuelva al inicio de la página. La
+  primera carga no mueve el foco.
+- Cada página tiene su propio título. `e2e/navigation.e2e.ts` comprueba ambas reglas, que AXE no
+  revisa.
 
 ### Comportamiento que se debe conservar en el catálogo
 
@@ -297,6 +311,11 @@ El archivo [`netlify.toml`](netlify.toml) configura el comando `npm run build`, 
 `dist/juegos-de-reunion/browser` y la regla de fallback para que las rutas de Angular funcionen
 al abrirse o recargarse directamente. La aplicación no necesita backend, funciones, plugins ni
 variables secretas.
+
+Los archivos con hash en el nombre (`main-*.js`, `chunk-*.js`, `styles-*.css`) se sirven con
+caché de un año (`immutable`), porque cambian de nombre cuando cambia su contenido; `index.html`,
+`ngsw.json` y `ngsw-worker.js` no llevan hash y siguen sin caché para que las actualizaciones
+lleguen. `public/robots.txt` permite indexar todo el sitio.
 
 También define cabeceras de seguridad para todo el sitio (Content-Security-Policy,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`). La CSP

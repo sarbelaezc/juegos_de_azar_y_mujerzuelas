@@ -31,6 +31,12 @@
     margin: 0;
   }
 
+  /* Títulos y textos que reciben el foco por código al cambiar de pantalla: no son
+     interactivos, así que no muestran contorno. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
   ::selection {
     color: var(--color-ink);
     background: #f0d8b5;

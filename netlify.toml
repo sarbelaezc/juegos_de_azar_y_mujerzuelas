@@ -25,3 +25,23 @@ for = "/manifest.webmanifest"
 
 [headers.values]
 Content-Type = "application/manifest+json"
+
+# Archivos con hash en el nombre: cambian de nombre al cambiar su contenido, así que se pueden
+# guardar un año. index.html, ngsw.json y ngsw-worker.js no llevan hash y siguen sin caché.
+[[headers]]
+for = "/main-*.js"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/chunk-*.js"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/styles-*.css"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"

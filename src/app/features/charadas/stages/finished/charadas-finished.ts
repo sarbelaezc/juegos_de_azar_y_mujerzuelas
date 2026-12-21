@@ -5,7 +5,7 @@ import { CharadasGame } from '../../charadas-game';
   selector: 'app-charadas-finished',
   template: `
     <div class="card p-6 text-center sm:p-8" aria-live="polite">
-      <p class="mb-2 font-display text-3xl font-medium text-ink">¡Banco completado!</p>
+      <p class="mb-2 font-display text-3xl font-medium text-ink" data-stage-focus>¡Banco completado!</p>
       <p class="mb-6 text-sm leading-6 text-muted">
         Ya salieron todas las palabras de esta dificultad. Puedes volver a empezar para mezclarlas
         de nuevo o elegir otro nivel.

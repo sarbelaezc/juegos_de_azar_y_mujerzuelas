@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { focusOnStageChange } from '../../shared/focus/focus';
 import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import { ImpostorGame } from './impostor-game';
@@ -28,6 +29,7 @@ export class Impostor {
   protected readonly game = inject(ImpostorGame);
 
   constructor() {
+    focusOnStageChange(() => this.game.stage());
     const setupStages = new Set(['count', 'names', 'players']);
     inject(ScreenWakeLock).keepAwakeWhile(() => !setupStages.has(this.game.stage()));
   }
