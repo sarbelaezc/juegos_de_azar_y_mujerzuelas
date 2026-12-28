@@ -68,12 +68,14 @@ lo hace Netlify: con las cabeceras de `netlify.toml` y el contenido que Netlify 
 cargan el CSS ni el service worker:
 
 - **Accesibilidad** (`accessibility.e2e.ts`): AXE con WCAG 2.2 AA, sin desplazamiento horizontal,
-  estilos cargados y sin bloqueos de la CSP, en cada pantalla a 320, 375, 768 y 1280 px.
+  estilos cargados y sin bloqueos de la CSP, en cada pantalla a 320, 375, 768 y 1280 px,
+  en tema claro y oscuro.
 - **Uso sin conexión** (`offline.e2e.ts`): el service worker se instala y las rutas cargan sin red.
 - **Regresión visual** (`visual.e2e.ts`): cada pantalla se compara con su captura de referencia en
   `e2e/__screenshots__/`, con el azar fijado para que sean reproducibles.
 - **Navegación** (`navigation.e2e.ts`): cada página tiene su título y, al cambiar de página, el
   foco va al título de la nueva; la primera carga no mueve el foco.
+- **Tema** (`theme.e2e.ts`): sigue al dispositivo, el botón lo cambia y la elección se conserva.
 - **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
   `robots.txt` servido como texto.
 
@@ -109,6 +111,7 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
 │   ├── icons/                        # Íconos de la PWA
 │   ├── manifest.webmanifest          # Datos para instalar la aplicación
 │   ├── robots.txt                    # Permite indexar el sitio
+│   ├── theme.js                      # Aplica el tema antes de dibujar la página
 │   └── og-image.png                  # Imagen de vista previa al compartir el enlace
 └── src/
     ├── app/
@@ -122,7 +125,8 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       ├── random/               # Azar inyectable (RANDOM), sacar y mezclar
     │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
-    │       └── site-header/          # Encabezado compartido
+    │       ├── site-header/          # Encabezado compartido, con el botón de tema
+    │       └── theme/                # Tema claro u oscuro, elegido o del dispositivo
     ├── testing/                      # Ayudas para pruebas (azar fijo, Wake Lock simulado)
     ├── index.html
     ├── main.ts
@@ -163,6 +167,8 @@ juegos nuevos:
 - **Estilos:** usa `btn-primary`, `btn-secondary`, `btn-stepper`, `card` y `shadow-card` de
   `styles.css` en vez de copiar las cadenas de Tailwind; agrega variantes (ancho, tamaño, margen)
   con utilidades.
+- **Tema oscuro:** `styles.css` redefine los colores cuando `<html>` tiene `data-theme="dark"`; las pantallas no usan variantes `dark:`. Si usas un color de Tailwind nuevo, agrega ahí
+  su versión oscura.
 
 Los bancos de palabras están junto a su juego: `src/app/features/charadas/charadas-words.json`
 y `src/app/features/impostor/impostor-words.json`. El banco de Impostor se organiza por
@@ -198,6 +204,19 @@ backend.
   primera carga no mueve el foco.
 - Cada página tiene su propio título. `e2e/navigation.e2e.ts` comprueba ambas reglas, que AXE no
   revisa.
+
+### Tema claro y oscuro
+
+- Mientras no se elija un tema, la aplicación sigue el del dispositivo y cambia con él sin
+  recargar.
+- El botón de sol o luna del encabezado, presente en todas las pantallas, cambia entre claro y
+  oscuro. La elección se guarda en el navegador (`localStorage`) y desde entonces prevalece sobre
+  la del dispositivo.
+- `public/theme.js` aplica el tema antes de dibujar la página para que no parpadee al abrirla; es
+  un archivo aparte porque la CSP bloquea los scripts en línea. `shared/theme` maneja los cambios
+  posteriores y usa la misma clave de `localStorage`. `theme.spec.ts` y `e2e/theme.e2e.ts` cubren
+  este comportamiento.
+- Ambos temas deben cumplir el contraste de WCAG AA, que `e2e/accessibility.e2e.ts` comprueba.
 
 ### Comportamiento que se debe conservar en el catálogo
 

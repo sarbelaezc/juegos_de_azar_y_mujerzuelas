@@ -13,12 +13,38 @@
     <span>JA&amp;M</span>
   </a>
 
-  @if (backLink(); as link) {
-    <a
-      class="rounded text-right text-xs font-semibold text-accent-dark underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark sm:text-base"
-      [routerLink]="link"
+  <div class="flex items-center gap-1 sm:gap-3">
+    @if (backLink(); as link) {
+      <a
+        class="rounded text-right text-xs font-semibold text-accent-dark underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark sm:text-base"
+        [routerLink]="link"
+      >
+        <span aria-hidden="true">←</span> Todos los juegos
+      </a>
+    }
+    <button
+      type="button"
+      class="grid size-11 shrink-0 place-items-center rounded-full text-accent-dark transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
+      [attr.aria-label]="theme.current() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      (click)="theme.toggle()"
     >
-      <span aria-hidden="true">←</span> Todos los juegos
-    </a>
-  }
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        @if (theme.current() === 'dark') {
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        } @else {
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        }
+      </svg>
+    </button>
+  </div>
 </header>

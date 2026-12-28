@@ -29,5 +29,8 @@ export async function readCspViolations(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { cspViolations: string[] }).cspViolations);
 }
 
-/** Color de fondo del tema: si se aplica, la hoja de estilos cargó. */
-export const PAGE_BACKGROUND = 'rgb(248, 247, 243)';
+/** Color de fondo de cada tema: si se aplica, la hoja de estilos cargó. */
+export const PAGE_BACKGROUND = {
+  light: 'rgb(248, 247, 243)',
+  dark: 'rgb(24, 25, 20)',
+} as const;
