@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Charadas } from './charadas';
-import { CHARADES_WORDS } from './charades-words';
+import { CHARADES_WORDS } from './charadas-words';
 import { installFakeWakeLock } from '../../../testing/fake-wake-lock';
 
 describe('Charadas page', () => {

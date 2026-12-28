@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { RANDOM, drawRandom } from '../../shared/random/random';
 import { CharadesDifficulty, DIFFICULTIES, difficultyLabel, isDifficulty, wordsFor } from './charadas-rules';
-import { CHARADES_WORDS } from './charades-words';
+import { CHARADES_WORDS } from './charadas-words';
 
 export type CharadasStage = 'setup' | 'playing' | 'finished';
 
