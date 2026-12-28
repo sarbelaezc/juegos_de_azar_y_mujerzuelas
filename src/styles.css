@@ -10,6 +10,7 @@
   --color-accent: #c38336;
   --color-accent-dark: #765123;
   --color-highlight: #e59a61;
+  --color-selection: #f0d8b5;
   --font-display: Georgia, 'Times New Roman', serif;
   --shadow-card: 0 10px 30px rgb(49 41 28 / 3%);
 }
@@ -23,6 +24,36 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background: var(--color-page);
+  }
+
+  /* Tema oscuro; `data-theme` lo ponen public/theme.js y shared/theme. Redefine los colores del
+     tema y los de Tailwind que usan las pantallas, con la escala invertida: `white` es la superficie elevada (y
+     el texto sobre `accent-dark`), los tonos 50-200 son fondos y bordes oscuros y los 700-900,
+     textos claros. Si una pantalla usa otro color de Tailwind, agrégalo aquí. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-page: #181914;
+    --color-surface: #20211b;
+    --color-ink: #f1efe6;
+    --color-muted: #b0ae9f;
+    --color-line: #383930;
+    --color-line-strong: #8f8a7b;
+    --color-accent-dark: #e0b676;
+    --color-selection: #6b4f22;
+    --color-white: #292a23;
+    --color-amber-50: #2f281b;
+    --color-amber-100: #43361d;
+    --color-amber-200: #7a5f2e;
+    --color-amber-900: #e0b676;
+    --color-red-50: #3a201d;
+    --color-red-100: #542a26;
+    --color-red-200: #75403a;
+    --color-red-700: #f5a097;
+    --color-red-800: #f8b4ac;
+    --color-red-900: #fbd0ca;
+    --color-stone-100: #2c2c28;
+    --color-stone-300: #55534b;
+    --color-stone-400: #8a887f;
   }
 
   body {
@@ -39,7 +70,7 @@
 
   ::selection {
     color: var(--color-ink);
-    background: #f0d8b5;
+    background: var(--color-selection);
   }
 }
 
