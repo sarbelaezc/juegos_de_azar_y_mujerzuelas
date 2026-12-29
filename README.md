@@ -78,6 +78,9 @@ cargan el CSS ni el service worker:
 - **Tema** (`theme.e2e.ts`): sigue al dispositivo, el botón lo cambia y la elección se conserva.
 - **Reglas y compartir** (`help-share.e2e.ts`): el diálogo de reglas es accesible y conserva la
   partida, y el enlace se copia cuando no hay menú de compartir.
+- **Partida** (`game-flow.e2e.ts`): a 320 px, la tarjeta de Impostor se ve igual para ambos
+  roles, las palabras y los nombres largos no la desbordan y la lista del reparto se cierra al
+  pasar al siguiente jugador.
 - **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
   `robots.txt` servido como texto.
 
@@ -244,6 +247,9 @@ backend.
 - Cada juego tiene un botón **¿Cómo se juega?** (`shared/how-to-play`), disponible en todas sus
   etapas, que abre las reglas en un diálogo sin interrumpir la partida. Si cambian las reglas de
   un juego, actualiza también ese texto.
+- Durante la partida el encabezado se compacta a una fila con el nombre del juego y **¿Cómo se
+  juega?**, sin la descripción; al volver a la configuración (dificultad en Charadas, cantidad,
+  nombres o participantes en Impostor) regresa completo.
 - El footer del home ofrece un enlace accesible al repositorio oficial de GitHub.
 
 ### Comportamiento que se debe conservar en Charadas
@@ -295,8 +301,12 @@ backend.
   el rol mientras se mantiene presionada y lo oculta al soltarla o cancelar la interacción; debe
   funcionar con puntero y teclado. Los jugadores normales reciben la palabra secreta y cada
   impostor recibe su pista, sin revelar la palabra.
-- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar.
-  Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
+- Las dos caras de rol de la tarjeta se ven iguales por fuera (mismo tamaño y colores) para que
+  nadie distinga al impostor mirando el dispositivo.
+- Durante el reparto debe quedar visible quién está revisando: la tarjeta muestra «Pásale el
+  celular a» y su nombre, que solo se oculta mientras se mantiene presionada. El orden se puede
+  modificar desde la lista plegada **Cambiar orden o jugadores**, que se cierra al pasar al
+  siguiente jugador. Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
   su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
   se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
   nuevo antes de continuar.
