@@ -32,6 +32,8 @@ function cardLook(page: Page) {
     background: getComputedStyle(card.querySelector('.flip-card-back')!).backgroundColor,
     titleColor: getComputedStyle(card.querySelector('.flip-card-back h2')!).color,
     height: card.offsetHeight,
+    width: card.offsetWidth,
+    faceWidth: card.querySelector<HTMLElement>('.flip-card-back')!.offsetWidth,
   }));
 }
 
@@ -116,4 +118,34 @@ test('un nombre largo no desborda a 320px', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByText('Cambiar orden o jugadores').click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('las palabras más largas del banco no se parten a 320px', async ({ page }) => {
+  await reachReveal(page);
+
+  // Avanza hasta un turno que no sea del impostor para tener la palabra en pantalla.
+  await holdCard(page);
+  if (!(await page.getByTestId('secret-word').count())) {
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Siguiente participante' }).click();
+    await holdCard(page);
+  }
+
+  // Una palabra sin espacios solo ocupa más de una línea si se parte a la mitad.
+  const words = Object.values(WORDS).flatMap((entries) =>
+    entries.flatMap(({ word }) => word.split(' ')),
+  );
+  // 360px es donde la letra pasa al tamaño mayor.
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const broken = await page.getByTestId('secret-word').evaluate((title: HTMLElement, tokens) => {
+      const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+      return tokens.filter((token) => {
+        title.textContent = token;
+        return title.offsetHeight > lineHeight * 1.5;
+      });
+    }, words);
+
+    expect(broken, `a ${width}px`).toEqual([]);
+  }
 });

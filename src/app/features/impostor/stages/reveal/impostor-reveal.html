@@ -31,7 +31,7 @@
           <p class="mb-0 text-sm leading-6 text-muted">Mantén presionada la tarjeta para ver tu rol.</p>
         </div>
         <div
-          class="flip-card-face flip-card-back flex min-h-80 flex-col justify-center rounded-2xl bg-amber-50 p-6"
+          class="flip-card-face flip-card-back flex min-h-80 flex-col justify-center rounded-2xl bg-amber-50 p-4 sm:p-6"
           [attr.aria-hidden]="!game.cardRevealed()"
         >
           @if (game.cardRevealed()) {
@@ -48,7 +48,7 @@
               <p class="mb-0 text-sm text-ink">No conoces la palabra. Escucha las pistas y trata de descubrirla.</p>
             } @else {
               <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">La palabra secreta</p>
-              <h2 data-testid="secret-word" class="mb-0 break-words font-display text-4xl font-medium text-ink sm:text-5xl">
+              <h2 data-testid="secret-word" class="mb-0 break-words font-display text-3xl font-medium text-ink min-[360px]:text-4xl sm:text-5xl">
                 {{ game.secretWord()?.word }}
               </h2>
             }
