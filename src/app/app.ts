@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, Injector, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { focusPageHeading } from './shared/focus/focus';
+import { LeaveGameDialog } from './shared/leave-game/leave-game-dialog';
 import { UpdateNotice } from './shared/update-notice/update-notice';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, UpdateNotice],
+  imports: [RouterOutlet, UpdateNotice, LeaveGameDialog],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

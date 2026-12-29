@@ -134,6 +134,161 @@
   .word-change-b {
     animation: charades-word-change-b 360ms ease-out;
   }
+
+  .result-slam {
+    animation: result-slam 450ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .confetti > * {
+    position: absolute;
+    top: -12px;
+    width: 7px;
+    height: 12px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti-fall 1100ms ease-in;
+  }
+
+  .confetti > :nth-child(1) {
+    left: 4%;
+    background: var(--color-accent);
+    animation-delay: 0ms;
+  }
+
+  .confetti > :nth-child(2) {
+    left: 41%;
+    background: var(--color-highlight);
+    animation-delay: 53ms;
+  }
+
+  .confetti > :nth-child(3) {
+    left: 78%;
+    background: var(--color-accent-dark);
+    animation-delay: 106ms;
+  }
+
+  .confetti > :nth-child(4) {
+    left: 18%;
+    background: var(--color-accent);
+    animation-delay: 159ms;
+  }
+
+  .confetti > :nth-child(5) {
+    left: 55%;
+    background: var(--color-highlight);
+    animation-delay: 212ms;
+  }
+
+  .confetti > :nth-child(6) {
+    left: 92%;
+    background: var(--color-accent-dark);
+    animation-delay: 265ms;
+  }
+
+  .confetti > :nth-child(7) {
+    left: 32%;
+    background: var(--color-accent);
+    animation-delay: 18ms;
+  }
+
+  .confetti > :nth-child(8) {
+    left: 69%;
+    background: var(--color-highlight);
+    animation-delay: 71ms;
+  }
+
+  .confetti > :nth-child(9) {
+    left: 9%;
+    background: var(--color-accent-dark);
+    animation-delay: 124ms;
+  }
+
+  .confetti > :nth-child(10) {
+    left: 46%;
+    background: var(--color-accent);
+    animation-delay: 177ms;
+  }
+
+  .confetti > :nth-child(11) {
+    left: 83%;
+    background: var(--color-highlight);
+    animation-delay: 230ms;
+  }
+
+  .confetti > :nth-child(12) {
+    left: 23%;
+    background: var(--color-accent-dark);
+    animation-delay: 283ms;
+  }
+
+  .confetti > :nth-child(13) {
+    left: 60%;
+    background: var(--color-accent);
+    animation-delay: 36ms;
+  }
+
+  .confetti > :nth-child(14) {
+    left: 0%;
+    background: var(--color-highlight);
+    animation-delay: 89ms;
+  }
+
+  .confetti > :nth-child(15) {
+    left: 37%;
+    background: var(--color-accent-dark);
+    animation-delay: 142ms;
+  }
+
+  .confetti > :nth-child(16) {
+    left: 74%;
+    background: var(--color-accent);
+    animation-delay: 195ms;
+  }
+
+  .confetti > :nth-child(17) {
+    left: 14%;
+    background: var(--color-highlight);
+    animation-delay: 248ms;
+  }
+
+  .confetti > :nth-child(18) {
+    left: 51%;
+    background: var(--color-accent-dark);
+    animation-delay: 1ms;
+  }
+}
+
+@keyframes result-slam {
+  /* Nunca más grande que su sitio: ensancharía la página un instante. */
+  0% {
+    transform: scale(0.8) rotate(-3deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(260px) rotate(540deg);
+  }
 }
 
 @keyframes charades-word-change-a {
@@ -178,5 +333,10 @@
   .word-change-a,
   .word-change-b {
     animation-duration: 0.01ms;
+  }
+
+  .result-slam,
+  .confetti > * {
+    animation: none;
   }
 }

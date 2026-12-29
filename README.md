@@ -78,6 +78,12 @@ cargan el CSS ni el service worker:
 - **Tema** (`theme.e2e.ts`): sigue al dispositivo, el botón lo cambia y la elección se conserva.
 - **Reglas y compartir** (`help-share.e2e.ts`): el diálogo de reglas es accesible y conserva la
   partida, y el enlace se copia cuando no hay menú de compartir.
+- **Partida** (`game-flow.e2e.ts`): a 320 px, la tarjeta de Impostor se ve igual para ambos
+  roles, las palabras y los nombres largos no la desbordan (tampoco con el texto del navegador al
+  150 % a 360 px), la lista del reparto se cierra al pasar al siguiente jugador y un doble clic no
+  salta a nadie.
+- **Salir de la partida** (`leave-game.e2e.ts`): el enlace, «atrás» y recargar piden confirmación
+  solo con una partida en curso, y quedarse conserva la partida y el historial.
 - **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
   `robots.txt` servido como texto.
 
@@ -123,9 +129,12 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
     │   │   ├── charadas/             # Juego (ver "Arquitectura de un juego")
     │   │   └── impostor/             # Ídem; saved-players.ts guarda los participantes
     │   └── shared/
+    │       ├── fit-text/             # Directiva que da al texto el mayor tamaño que cabe
     │       ├── focus/                # Foco al cambiar de etapa o de página
+    │       ├── game-icon/            # Ícono de cada juego
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
     │       ├── how-to-play/          # Botón y diálogo con las reglas de cada juego
+    │       ├── leave-game/           # Confirmar antes de perder una partida en curso
     │       ├── random/               # Azar inyectable (RANDOM), sacar y mezclar
     │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
     │       ├── share-link/           # Compartir o copiar el enlace del sitio
@@ -209,6 +218,9 @@ backend.
 - Al cambiar de pantalla o de etapa, el foco va a la pantalla nueva (su título o, en Charadas, la
   tarjeta), para que quien usa teclado o lector de pantalla no vuelva al inicio de la página. La
   primera carga no mueve el foco.
+- Si el botón pulsado se deshabilita al pasar de turno o de palabra, el foco va a lo siguiente que se
+  usa: el turno en Impostor y la tarjeta en Charadas. Una tecla que sigue presionada al llegar a la
+  tarjeta no la revela.
 - Cada página tiene su propio título. `e2e/navigation.e2e.ts` comprueba ambas reglas, que AXE no
   revisa.
 
@@ -239,11 +251,21 @@ backend.
 - Todas las tarjetas comparten el mismo estilo: ningún juego se resalta sobre los demás. Si en el
   futuro se destaca uno (por ejemplo, por ser nuevo), debe ir con una etiqueta visible que
   explique el motivo.
+- Cada juego tiene su propio ícono (`shared/game-icon`), el mismo en la portada y en su pantalla.
 - El botón **Compartir con el grupo** del home abre el menú de compartir del dispositivo; si no
   existe, copia el enlace, y si tampoco se puede copiar, lo muestra.
 - Cada juego tiene un botón **¿Cómo se juega?** (`shared/how-to-play`), disponible en todas sus
   etapas, que abre las reglas en un diálogo sin interrumpir la partida. Si cambian las reglas de
   un juego, actualiza también ese texto.
+- Durante la partida el encabezado se compacta a una fila con el nombre del juego y **¿Cómo se
+  juega?**, sin la descripción; al volver a la configuración (dificultad en Charadas, cantidad,
+  nombres o participantes en Impostor) regresa completo.
+- Salir de una partida en curso (enlaces, «atrás», recargar o cerrar) pide confirmación
+  (`shared/leave-game`); sin partida en curso no se pregunta nada. La partida no se guarda. Dentro
+  de la aplicación pregunta un diálogo; al recargar o cerrar, el navegador, y algunos (como Safari en
+  iPhone) pueden no hacerlo. **Actualizar** no vuelve a preguntar, porque el aviso ya lo advierte.
+- Al revelar una tarjeta, el celular vibra un instante si el navegador lo permite (en iPhone no). La
+  vibración es igual para todos, para no delatar un rol.
 - El footer del home ofrece un enlace accesible al repositorio oficial de GitHub.
 
 ### Comportamiento que se debe conservar en Charadas
@@ -255,6 +277,8 @@ backend.
 - La tarjeta debe revelar la palabra solo mientras se mantiene presionada. Al soltarla,
   cancelar la pulsación o finalizar la interacción con teclado, la palabra vuelve a ocultarse.
   Debe seguir funcionando con puntero y con teclado.
+- Durante la partida la tarjeta ocupa el alto disponible y la palabra se muestra al mayor tamaño que
+  cabe (`shared/fit-text`), sin partir palabras.
 - El botón **Siguiente palabra** solo se habilita después de revelar la palabra actual al menos
   una vez. Después puede ocultarse al soltarla y avanzar sin mostrarla de nuevo; no debe
   introducir repeticiones. Al agotarse el banco, se informa que la partida terminó.
@@ -295,11 +319,21 @@ backend.
   el rol mientras se mantiene presionada y lo oculta al soltarla o cancelar la interacción; debe
   funcionar con puntero y teclado. Los jugadores normales reciben la palabra secreta y cada
   impostor recibe su pista, sin revelar la palabra.
-- Durante el reparto debe quedar visible quién está revisando y el orden se puede modificar.
-  Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
-  su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
-  se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
-  nuevo antes de continuar.
+- Las dos caras de rol de la tarjeta se ven iguales por fuera (mismo tamaño y colores) para que
+  nadie distinga al impostor mirando el dispositivo.
+- Durante el reparto debe quedar visible quién está revisando: la tarjeta muestra «Pásale el
+  celular a» y su nombre, que solo se oculta mientras se mantiene presionada. El orden se puede
+  modificar desde la lista plegada **Cambiar orden o jugadores**, que se cierra al pasar al
+  siguiente jugador. Reordenar a mitad del reparto no debe saltar ni repetir a ningún
+  participante: cada uno revisa su rol exactamente una vez y el reparto termina cuando todos lo
+  han hecho. Si se elimina a un participante durante la ronda, se deben invalidar los roles y
+  repartirlos de nuevo antes de continuar.
+- El botón **Siguiente participante** (**Terminar reparto** en el último turno) solo se habilita
+  después de que el participante actual haya mantenido presionada su tarjeta al menos una vez, con
+  puntero o teclado, para que un doble toque no salte a nadie sin ver su rol. Cada turno y cada
+  ronda empiezan con el botón deshabilitado; reordenar no lo vuelve a deshabilitar.
+- Al pasar al siguiente, el foco va a «Jugador N de M», que incluye el nombre para los lectores de
+  pantalla: así se anuncia de quién es el turno y el teclado no pierde su lugar.
 - Desde el reparto de roles hasta los resultados, la pantalla se mantiene encendida (Wake Lock
   API) para que no se apague mientras el dispositivo pasa de mano en mano; se libera al volver a
   los participantes o salir del juego.
@@ -310,6 +344,9 @@ backend.
   cuando se atrapa solo a uno de dos impostores, usar singular o plural según la cantidad de
   impostores y permitir revelar la palabra y su categoría. La solución no debe mostrarse durante
   la revisión privada.
+- El resultado se distingue de un vistazo: dorado con confeti si gana el grupo, rojo con el ícono del
+  impostor si escapa, y neutro si hay empate o solo se atrapa a uno. Con movimiento reducido no hay
+  animación. El texto siempre dice el resultado; el color y el ícono solo lo refuerzan.
 - Al cambiar estas reglas, actualiza las pruebas: `impostor.spec.ts` cubre a través de la
   interfaz los límites de participantes, nombres duplicados, asignación de roles, pistas,
   privacidad y ocultamiento, reordenamiento, eliminación, participantes guardados, foco, pantalla

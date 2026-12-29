@@ -66,15 +66,15 @@ export class ImpostorGame {
       votes: this.votes()[player.id] ?? 0,
     }));
   });
-  readonly resultSummary = computed(() =>
-    describeOutcome(
-      votingOutcome(
-        this.votes(),
-        this.players().map((player) => player.id),
-        this.impostorIds(),
-      ),
-      this.impostorIds().length > 1,
+  readonly outcome = computed(() =>
+    votingOutcome(
+      this.votes(),
+      this.players().map((player) => player.id),
+      this.impostorIds(),
     ),
+  );
+  readonly resultSummary = computed(() =>
+    describeOutcome(this.outcome(), this.impostorIds().length > 1),
   );
 
   private readonly random = inject(RANDOM);

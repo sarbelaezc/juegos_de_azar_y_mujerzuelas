@@ -22,8 +22,10 @@ async function clickButton(page: Page, name: string): Promise<void> {
 }
 
 /** Mantiene presionada una tarjeta de revelado hasta que termina el giro. */
-async function holdCard(page: Page, testId: string): Promise<void> {
-  const box = await page.getByTestId(testId).boundingBox();
+export async function holdCard(page: Page, testId: string): Promise<void> {
+  const card = page.getByTestId(testId);
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
   if (!box) {
     throw new Error(`No se encontró la tarjeta ${testId}`);
   }
@@ -32,7 +34,7 @@ async function holdCard(page: Page, testId: string): Promise<void> {
   await page.waitForTimeout(700);
 }
 
-async function enterNames(page: Page, names: string[]): Promise<void> {
+export async function enterNames(page: Page, names: string[]): Promise<void> {
   await clickButton(page, 'Continuar');
   const inputs = page.locator('input[id^="player-name-"]');
   for (const [index, name] of names.entries()) {
@@ -41,13 +43,33 @@ async function enterNames(page: Page, names: string[]): Promise<void> {
   await clickButton(page, 'Revisar participantes');
 }
 
-async function reachVoting(page: Page): Promise<void> {
-  await enterNames(page, ['Ana', 'Beto', 'Cami', 'Diego']);
+/** Reparte los roles y devuelve quién es el impostor. */
+export async function dealRoles(page: Page, players: string[]): Promise<string> {
+  let impostor = '';
   await clickButton(page, 'Repartir roles');
-  for (let index = 0; index < 4; index += 1) {
-    await clickButton(page, index === 3 ? 'Terminar reparto' : 'Siguiente participante');
+  for (const [index, name] of players.entries()) {
+    // Presionar antes de que se dibuje el turno contaría para el jugador anterior.
+    await page.getByText(`Jugador ${index + 1} de ${players.length}`).waitFor();
+    // Con el teclado no hace falta esperar al giro para que se habilite el botón.
+    await page.getByTestId('impostor-card-button').focus();
+    await page.keyboard.down('Enter');
+    await page.getByTestId('secret-word').or(page.getByTestId('impostor-hint')).waitFor();
+    if (await page.getByTestId('impostor-hint').count()) {
+      impostor = name;
+    }
+    await page.keyboard.up('Enter');
+    await clickButton(page, index === players.length - 1 ? 'Terminar reparto' : 'Siguiente participante');
   }
+  return impostor;
+}
+
+/** Llega a la votación y devuelve quién es el impostor. */
+async function reachVoting(page: Page): Promise<string> {
+  const players = ['Ana', 'Beto', 'Cami', 'Diego'];
+  await enterNames(page, players);
+  const impostor = await dealRoles(page, players);
   await clickButton(page, 'Iniciar votación');
+  return impostor;
 }
 
 export const SCREENS: readonly Screen[] = [
@@ -87,7 +109,22 @@ export const SCREENS: readonly Screen[] = [
       await holdCard(page, 'impostor-card');
     },
   },
-  { name: 'impostor-voting', path: '/impostor', reach: reachVoting },
+  {
+    name: 'impostor-reveal-order',
+    path: '/impostor',
+    reach: async (page) => {
+      await enterNames(page, ['Ana', 'Beto', 'Cami', 'Maximiliano Alejandro']);
+      await clickButton(page, 'Repartir roles');
+      await page.getByText('Cambiar orden o jugadores').click();
+    },
+  },
+  {
+    name: 'impostor-voting',
+    path: '/impostor',
+    reach: async (page) => {
+      await reachVoting(page);
+    },
+  },
   {
     name: 'impostor-results-revealed',
     path: '/impostor',
@@ -96,6 +133,15 @@ export const SCREENS: readonly Screen[] = [
       await page.getByRole('button', { name: 'Agregar un voto a Ana' }).click();
       await clickButton(page, 'Ver resultado');
       await clickButton(page, 'Revelar solución');
+    },
+  },
+  {
+    name: 'impostor-results-found',
+    path: '/impostor',
+    reach: async (page) => {
+      const impostor = await reachVoting(page);
+      await page.getByRole('button', { name: `Agregar un voto a ${impostor}` }).click();
+      await clickButton(page, 'Ver resultado');
     },
   },
 ];
