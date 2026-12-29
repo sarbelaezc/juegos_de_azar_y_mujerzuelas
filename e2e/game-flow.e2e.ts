@@ -4,12 +4,12 @@ import { expect, test } from './fixtures';
 
 const PLAYERS = ['Ana', 'Beto', 'Cami', 'Diego'];
 
-async function reachReveal(page: Page): Promise<void> {
+async function reachReveal(page: Page, players: string[] = PLAYERS): Promise<void> {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/impostor');
   await page.getByRole('button', { name: 'Continuar' }).click();
   const inputs = page.locator('input[id^="player-name-"]');
-  for (const [index, name] of PLAYERS.entries()) {
+  for (const [index, name] of players.entries()) {
     await inputs.nth(index).fill(name);
   }
   await page.getByRole('button', { name: 'Revisar participantes' }).click();
@@ -92,4 +92,28 @@ test('ninguna palabra ni pista del banco agranda la tarjeta a 320px', async ({ p
   }
 
   expect(tallest).toEqual({ word: hiddenHeight, impostor: hiddenHeight });
+});
+
+test('la lista se cierra al pasar al siguiente', async ({ page }) => {
+  await reachReveal(page);
+  const moveAna = page.locator('button[aria-label="Mover a Ana hacia arriba"]');
+  await page.getByText('Cambiar orden o jugadores').click();
+  await expect(moveAna).toBeVisible();
+
+  await page.getByRole('button', { name: 'Siguiente participante' }).click();
+
+  await expect(moveAna).toBeHidden();
+});
+
+test('un nombre largo no desborda a 320px', async ({ page }) => {
+  const longName = 'M'.repeat(30);
+  await reachReveal(page, [longName, ...PLAYERS.slice(1)]);
+
+  const name = page.getByRole('heading', { name: longName });
+  await expect(name).toBeVisible();
+  // El nombre se parte en varias líneas dentro de la tarjeta, sin salirse de ella.
+  expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByText('Cambiar orden o jugadores').click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

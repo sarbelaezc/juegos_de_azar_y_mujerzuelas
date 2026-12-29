@@ -136,6 +136,20 @@ describe('Impostor game', () => {
     ).toBe(true);
   });
 
+  it('keeps the order list folded during the deal', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    const front = compiled.querySelector('.flip-card-front');
+    expect(front?.textContent).toContain('Pásale el celular a');
+    expect(front?.querySelector('[data-testid="current-player-name"]')).toBeTruthy();
+
+    const details = compiled.querySelector('details');
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector('summary')?.textContent?.trim()).toBe('Cambiar orden o jugadores');
+    expect(details?.querySelector('section[aria-labelledby="reveal-order-title"]')).toBeTruthy();
+  });
+
   it('should remember the participants after reloading the page', async () => {
     await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
     compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Beto hacia arriba"]')?.click();
