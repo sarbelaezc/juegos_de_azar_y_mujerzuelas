@@ -7,10 +7,28 @@
       <h1 id="impostor-title" class="mb-3 font-display text-5xl font-medium tracking-[-0.06em] text-ink sm:text-7xl">
         Impostor
       </h1>
-      <p class="mb-8 max-w-xl text-base leading-7 text-muted sm:text-lg">
+      <p class="mb-1 max-w-xl text-base leading-7 text-muted sm:text-lg">
         Todos reciben una palabra secreta, excepto el impostor. Pasen el dispositivo en privado,
         descubran su rol y empiecen a buscar al impostor.
       </p>
+      <app-how-to-play class="mb-6 block" game="Impostor">
+        <li>
+          Elijan cuántos juegan y escriban sus nombres. De 3 a 6 jugadores hay un impostor; de 7 a 12,
+          dos.
+        </li>
+        <li>
+          Pasen el dispositivo. Cada quien mantiene presionada la tarjeta para ver su rol en privado y
+          la suelta para ocultarlo.
+        </li>
+        <li>
+          Todos reciben la misma palabra secreta, menos el impostor, que solo recibe una pista.
+        </li>
+        <li>
+          Por turnos, cada quien dice algo relacionado con la palabra, sin decirla. El impostor
+          improvisa para no delatarse.
+        </li>
+        <li>Debatan y voten. El grupo gana si descubre a todos los impostores.</li>
+      </app-how-to-play>
 
       @if (game.stage() === 'count' || game.stage() === 'names') {
         <!-- Una sola instancia para ambas etapas: conserva el formulario de nombres. -->
