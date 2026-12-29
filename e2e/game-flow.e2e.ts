@@ -1,0 +1,95 @@
+import { Page } from '@playwright/test';
+import WORDS from '../src/app/features/impostor/impostor-words.json';
+import { expect, test } from './fixtures';
+
+const PLAYERS = ['Ana', 'Beto', 'Cami', 'Diego'];
+
+async function reachReveal(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/impostor');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  const inputs = page.locator('input[id^="player-name-"]');
+  for (const [index, name] of PLAYERS.entries()) {
+    await inputs.nth(index).fill(name);
+  }
+  await page.getByRole('button', { name: 'Revisar participantes' }).click();
+  await page.getByRole('button', { name: 'Repartir roles' }).click();
+}
+
+/** Mantiene presionada la tarjeta hasta que termina el giro. */
+async function holdCard(page: Page): Promise<void> {
+  const card = page.getByTestId('impostor-card');
+  await card.scrollIntoViewIfNeeded();
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+}
+
+/** Lo que alguien puede distinguir sin leer la tarjeta: colores y tamaño. */
+function cardLook(page: Page) {
+  return page.getByTestId('impostor-card').evaluate((card: HTMLElement) => ({
+    background: getComputedStyle(card.querySelector('.flip-card-back')!).backgroundColor,
+    titleColor: getComputedStyle(card.querySelector('.flip-card-back h2')!).color,
+    height: card.offsetHeight,
+  }));
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`la tarjeta se ve igual para el impostor y los demás a 320px (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await reachReveal(page);
+
+    const looks: Awaited<ReturnType<typeof cardLook>>[] = [];
+    let impostors = 0;
+    for (let index = 0; index < PLAYERS.length; index += 1) {
+      await holdCard(page);
+      impostors += await page.getByText('Eres el impostor').count();
+      looks.push(await cardLook(page));
+      await page.mouse.up();
+      await page.getByRole('button', { name: /Siguiente participante|Terminar reparto/ }).click();
+    }
+
+    expect(impostors).toBe(1);
+    expect(looks).toEqual(Array(PLAYERS.length).fill(looks[0]));
+  });
+}
+
+test('ninguna palabra ni pista del banco agranda la tarjeta a 320px', async ({ page }) => {
+  await reachReveal(page);
+  const card = page.getByTestId('impostor-card');
+  const hiddenHeight = await card.evaluate((element: HTMLElement) => element.offsetHeight);
+
+  // Recorre los turnos hasta tener en pantalla la tarjeta de cada rol y le prueba todo el banco.
+  const tallest: Record<string, number> = {};
+  for (let index = 0; index < PLAYERS.length; index += 1) {
+    await holdCard(page);
+    const role = (await page.getByTestId('secret-word').count()) ? 'word' : 'impostor';
+    tallest[role] = await card.evaluate((element: HTMLElement, bank) => {
+      const set = (testId: string, text: string) => {
+        const target = element.querySelector(`[data-testid="${testId}"]`);
+        if (target) {
+          target.textContent = text;
+        }
+      };
+      let height = element.offsetHeight;
+      for (const [category, entries] of Object.entries(bank)) {
+        for (const { word, hints } of entries) {
+          for (const hint of hints) {
+            set('secret-word', word);
+            set('impostor-category', category);
+            set('impostor-hint', hint);
+            height = Math.max(height, element.offsetHeight);
+          }
+        }
+      }
+      return height;
+    }, WORDS);
+    await page.mouse.up();
+    await page.getByRole('button', { name: /Siguiente participante|Terminar reparto/ }).click();
+  }
+
+  expect(tallest).toEqual({ word: hiddenHeight, impostor: hiddenHeight });
+});
