@@ -45,6 +45,8 @@ async function reachVoting(page: Page): Promise<void> {
   await enterNames(page, ['Ana', 'Beto', 'Cami', 'Diego']);
   await clickButton(page, 'Repartir roles');
   for (let index = 0; index < 4; index += 1) {
+    // Con el teclado no hace falta esperar al giro para que se habilite el botón.
+    await page.getByTestId('impostor-card-button').press('Enter');
     await clickButton(page, index === 3 ? 'Terminar reparto' : 'Siguiente participante');
   }
   await clickButton(page, 'Iniciar votación');
@@ -85,6 +87,15 @@ export const SCREENS: readonly Screen[] = [
       await enterNames(page, ['Ana', 'Beto', 'Cami', 'Diego']);
       await clickButton(page, 'Repartir roles');
       await holdCard(page, 'impostor-card');
+    },
+  },
+  {
+    name: 'impostor-reveal-order',
+    path: '/impostor',
+    reach: async (page) => {
+      await enterNames(page, ['Ana', 'Beto', 'Cami', 'Maximiliano Alejandro']);
+      await clickButton(page, 'Repartir roles');
+      await page.getByText('Cambiar orden o jugadores').click();
     },
   },
   { name: 'impostor-voting', path: '/impostor', reach: reachVoting },

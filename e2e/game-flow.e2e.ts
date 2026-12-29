@@ -59,52 +59,78 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('ninguna palabra ni pista del banco agranda la tarjeta a 320px', async ({ page }) => {
-  await reachReveal(page);
-  const card = page.getByTestId('impostor-card');
-  const hiddenHeight = await card.evaluate((element: HTMLElement) => element.offsetHeight);
+// El segundo caso es el texto del navegador al 150% en un teléfono de 360px.
+for (const { width, fontSize } of [
+  { width: 320, fontSize: 16 },
+  { width: 360, fontSize: 24 },
+]) {
+  test(`ninguna palabra ni pista del banco agranda la tarjeta a ${width}px con letra de ${fontSize}px`, async ({
+    page,
+  }) => {
+    await reachReveal(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(
+      (size) => (document.documentElement.style.fontSize = `${size}px`),
+      fontSize,
+    );
+    const card = page.getByTestId('impostor-card');
+    const hiddenHeight = await card.evaluate((element: HTMLElement) => element.offsetHeight);
 
-  // Recorre los turnos hasta tener en pantalla la tarjeta de cada rol y le prueba todo el banco.
-  const tallest: Record<string, number> = {};
-  for (let index = 0; index < PLAYERS.length; index += 1) {
-    await holdCard(page);
-    const role = (await page.getByTestId('secret-word').count()) ? 'word' : 'impostor';
-    tallest[role] = await card.evaluate((element: HTMLElement, bank) => {
-      const set = (testId: string, text: string) => {
-        const target = element.querySelector(`[data-testid="${testId}"]`);
-        if (target) {
-          target.textContent = text;
-        }
-      };
-      let height = element.offsetHeight;
-      for (const [category, entries] of Object.entries(bank)) {
-        for (const { word, hints } of entries) {
-          for (const hint of hints) {
-            set('secret-word', word);
-            set('impostor-category', category);
-            set('impostor-hint', hint);
-            height = Math.max(height, element.offsetHeight);
+    // Recorre los turnos hasta tener en pantalla la tarjeta de cada rol y le prueba todo el banco.
+    const tallest: Record<string, number> = {};
+    for (let index = 0; index < PLAYERS.length; index += 1) {
+      await holdCard(page);
+      const role = (await page.getByTestId('secret-word').count()) ? 'word' : 'impostor';
+      tallest[role] = await card.evaluate((element: HTMLElement, bank) => {
+        const set = (testId: string, text: string) => {
+          const target = element.querySelector(`[data-testid="${testId}"]`);
+          if (target) {
+            target.textContent = text;
+          }
+        };
+        let height = element.offsetHeight;
+        for (const [category, entries] of Object.entries(bank)) {
+          for (const { word, hints } of entries) {
+            for (const hint of hints) {
+              set('secret-word', word);
+              set('impostor-category', category);
+              set('impostor-hint', hint);
+              height = Math.max(height, element.offsetHeight);
+            }
           }
         }
-      }
-      return height;
-    }, WORDS);
-    await page.mouse.up();
-    await page.getByRole('button', { name: /Siguiente participante|Terminar reparto/ }).click();
-  }
+        return height;
+      }, WORDS);
+      await page.mouse.up();
+      await page.getByRole('button', { name: /Siguiente participante|Terminar reparto/ }).click();
+    }
 
-  expect(tallest).toEqual({ word: hiddenHeight, impostor: hiddenHeight });
-});
+    expect(tallest).toEqual({ word: hiddenHeight, impostor: hiddenHeight });
+  });
+}
 
 test('la lista se cierra al pasar al siguiente', async ({ page }) => {
   await reachReveal(page);
   const moveAna = page.locator('button[aria-label="Mover a Ana hacia arriba"]');
+  await holdCard(page);
+  await page.mouse.up();
   await page.getByText('Cambiar orden o jugadores').click();
   await expect(moveAna).toBeVisible();
 
   await page.getByRole('button', { name: 'Siguiente participante' }).click();
 
   await expect(moveAna).toBeHidden();
+});
+
+test('un doble clic en el botón no salta a nadie', async ({ page }) => {
+  await reachReveal(page);
+  await holdCard(page);
+  await page.mouse.up();
+
+  await page.getByRole('button', { name: 'Siguiente participante' }).dblclick();
+
+  await expect(page.getByTestId('current-player-name')).toHaveText('Beto');
+  await expect(page.getByRole('button', { name: 'Siguiente participante' })).toBeDisabled();
 });
 
 test('un nombre largo no desborda a 320px', async ({ page }) => {

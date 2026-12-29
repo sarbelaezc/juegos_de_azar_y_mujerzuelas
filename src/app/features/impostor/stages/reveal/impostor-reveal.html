@@ -14,7 +14,7 @@
       type="button"
       aria-describedby="impostor-card-help"
       [attr.aria-pressed]="game.cardRevealed()"
-      (holdStart)="game.revealCard()"
+      (holdStart)="reveal(player.id)"
       (holdEnd)="game.hideCard()"
     >
       <div
@@ -23,7 +23,7 @@
         data-testid="impostor-card"
       >
         <div
-          class="flip-card-face flip-card-front flex min-h-80 flex-col justify-center rounded-2xl border border-dashed border-line-strong bg-page px-5 py-10"
+          class="flip-card-face flip-card-front flex min-h-88 flex-col justify-center rounded-2xl border border-dashed border-line-strong bg-page px-5 py-10"
           [attr.aria-hidden]="game.cardRevealed()"
         >
           <p class="mb-2 text-sm text-muted">Pásale el celular a</p>
@@ -31,7 +31,7 @@
           <p class="mb-0 text-sm leading-6 text-muted">Mantén presionada la tarjeta para ver tu rol.</p>
         </div>
         <div
-          class="flip-card-face flip-card-back flex min-h-80 flex-col justify-center rounded-2xl bg-amber-50 p-4 sm:p-6"
+          class="flip-card-face flip-card-back flex min-h-88 flex-col justify-center rounded-2xl bg-amber-50 p-4 sm:p-6"
           [attr.aria-hidden]="!game.cardRevealed()"
         >
           @if (game.cardRevealed()) {
@@ -57,12 +57,20 @@
       </div>
     </button>
     <button
-      class="min-h-12 w-full btn-primary py-3.5"
+      class="min-h-12 w-full btn-primary py-3.5 disabled:cursor-not-allowed disabled:border-stone-300 disabled:bg-stone-100 disabled:text-stone-400 disabled:shadow-none disabled:hover:bg-stone-100"
       type="button"
-      (click)="order.open = false; game.passToNextPlayer()"
+      [disabled]="!canPass()"
+      aria-describedby="next-player-help"
+      (click)="order.open = false; passToNextPlayer()"
     >
       {{ game.isLastReview() ? 'Terminar reparto' : 'Siguiente participante' }}
     </button>
+    <p id="next-player-help" class="mb-0 mt-3 text-center text-sm text-muted">
+      {{ canPass() ? 'Ya puedes continuar.' : 'Mira tu rol en la tarjeta para continuar.' }}
+    </p>
+    <p data-testid="turn-announcement" class="sr-only" aria-live="polite" aria-atomic="true">
+      Turno de {{ player.name }}, jugador {{ game.reviewTurn() }} de {{ game.players().length }}.
+    </p>
   </div>
 
   <details #order class="mt-4">

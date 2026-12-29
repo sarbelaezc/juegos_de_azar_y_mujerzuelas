@@ -122,6 +122,95 @@ describe('Impostor game', () => {
     ).map((item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? '');
   }
 
+  function passButton(): HTMLButtonElement {
+    return Array.from(compiled.querySelectorAll('button')).find((button) =>
+      /Siguiente participante|Terminar reparto/.test(button.textContent ?? ''),
+    )!;
+  }
+
+  const currentReviewer = () =>
+    compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim();
+
+  it('should not allow passing until the current player has held the card', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    expect(passButton().disabled).toBe(true);
+    const helpId = passButton().getAttribute('aria-describedby');
+    const help = () => compiled.querySelector(`#${helpId}`)?.textContent?.trim();
+    expect(help()).toBe('Mira tu rol en la tarjeta para continuar.');
+
+    await holdRoleCard();
+    await releaseRoleCard();
+    expect(passButton().disabled).toBe(false);
+    expect(help()).toBe('Ya puedes continuar.');
+
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Ana hacia abajo"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(passButton().disabled).toBe(false);
+
+    await clickButton('Siguiente participante');
+    expect(passButton().disabled).toBe(true);
+  });
+
+  for (const key of [' ', 'Enter']) {
+    it(`should allow passing after holding the card with the keyboard (${key.trim() || 'Space'})`, async () => {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      const card = compiled.querySelector('[data-testid="impostor-card-button"]')!;
+
+      card.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      card.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(passButton().disabled).toBe(false);
+    });
+  }
+
+  it('should not skip anyone on a double click', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    await holdRoleCard();
+
+    const button = passButton();
+    button.click();
+    button.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentReviewer()).toBe('Beto');
+    expect(compiled.textContent).toContain('Jugador 2 de 3');
+  });
+
+  it('should start a new round with passing disabled', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    await dealAllRoles(3);
+    await clickButton('Iniciar votación');
+    await addVotes('Ana', 1);
+    await clickButton('Ver resultado');
+    await clickButton('Nueva ronda');
+
+    expect(passButton().disabled).toBe(true);
+  });
+
+  it('should announce whose turn it is after passing', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    const announcement = compiled.querySelector('[data-testid="turn-announcement"]');
+    expect(announcement?.getAttribute('aria-live')).toBe('polite');
+    expect(announcement?.getAttribute('aria-atomic')).toBe('true');
+    expect(announcement?.classList.contains('sr-only')).toBe(true);
+
+    await holdRoleCard();
+    await clickButton('Siguiente participante');
+
+    expect(compiled.querySelector('[data-testid="turn-announcement"]')).toBe(announcement);
+    expect(announcement?.textContent?.trim()).toBe('Turno de Beto, jugador 2 de 3.');
+  });
+
   it('shows a compact heading while playing', async () => {
     await enterNames(['Ana', 'Beto', 'Cami']);
     expect(compiled.textContent).toContain('Todos reciben una palabra secreta');
@@ -134,6 +223,13 @@ describe('Impostor game', () => {
         button.textContent?.includes('¿Cómo se juega?'),
       ),
     ).toBe(true);
+
+    await dealAllRoles(3);
+    await clickButton('Iniciar votación');
+    await addVotes('Ana', 1);
+    await clickButton('Ver resultado');
+    await clickButton('Editar participantes');
+    expect(compiled.textContent).toContain('Todos reciben una palabra secreta');
   });
 
   it('keeps the order list folded during the deal', async () => {
@@ -512,6 +608,7 @@ describe('Impostor game', () => {
         compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim() ?? '';
 
       reviewers.push(currentName());
+      await holdRoleCard();
       await clickButton('Siguiente participante');
       expect(currentName()).toBe('Beto');
 
@@ -526,6 +623,7 @@ describe('Impostor game', () => {
 
       for (let step = 0; step < 5 && !compiled.textContent?.includes('¡A debatir!'); step += 1) {
         reviewers.push(currentName());
+        await holdRoleCard();
         await clickButton(
           compiled.textContent?.includes('Terminar reparto') ? 'Terminar reparto' : 'Siguiente participante',
         );

@@ -79,8 +79,9 @@ cargan el CSS ni el service worker:
 - **Reglas y compartir** (`help-share.e2e.ts`): el diálogo de reglas es accesible y conserva la
   partida, y el enlace se copia cuando no hay menú de compartir.
 - **Partida** (`game-flow.e2e.ts`): a 320 px, la tarjeta de Impostor se ve igual para ambos
-  roles, las palabras y los nombres largos no la desbordan y la lista del reparto se cierra al
-  pasar al siguiente jugador.
+  roles, las palabras y los nombres largos no la desbordan (tampoco con el texto del navegador al
+  150 % a 360 px), la lista del reparto se cierra al pasar al siguiente jugador y un doble clic no
+  salta a nadie.
 - **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
   `robots.txt` servido como texto.
 
@@ -306,10 +307,15 @@ backend.
 - Durante el reparto debe quedar visible quién está revisando: la tarjeta muestra «Pásale el
   celular a» y su nombre, que solo se oculta mientras se mantiene presionada. El orden se puede
   modificar desde la lista plegada **Cambiar orden o jugadores**, que se cierra al pasar al
-  siguiente jugador. Reordenar a mitad del reparto no debe saltar ni repetir a ningún participante: cada uno revisa
-  su rol exactamente una vez y el reparto termina cuando todos lo han hecho. Si
-  se elimina a un participante durante la ronda, se deben invalidar los roles y repartirlos de
-  nuevo antes de continuar.
+  siguiente jugador. Reordenar a mitad del reparto no debe saltar ni repetir a ningún
+  participante: cada uno revisa su rol exactamente una vez y el reparto termina cuando todos lo
+  han hecho. Si se elimina a un participante durante la ronda, se deben invalidar los roles y
+  repartirlos de nuevo antes de continuar.
+- El botón **Siguiente participante** (**Terminar reparto** en el último turno) solo se habilita
+  después de que el participante actual haya mantenido presionada su tarjeta al menos una vez, con
+  puntero o teclado, para que un doble toque no salte a nadie sin ver su rol. Cada turno y cada
+  ronda empiezan con el botón deshabilitado; reordenar no lo vuelve a deshabilitar.
+- Al pasar al siguiente, se anuncia a los lectores de pantalla de quién es el turno.
 - Desde el reparto de roles hasta los resultados, la pantalla se mantiene encendida (Wake Lock
   API) para que no se apague mientras el dispositivo pasa de mano en mano; se libera al volver a
   los participantes o salir del juego.
