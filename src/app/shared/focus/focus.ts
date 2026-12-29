@@ -10,14 +10,14 @@ export const STAGE_FOCUS_SELECTOR = '[data-stage-focus]';
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
 /** Enfoca un elemento; si no es interactivo, lo hace enfocable solo por código (tabindex -1). */
-export function focusElement(element: Element | null): void {
+export function focusElement(element: Element | null, options?: FocusOptions): void {
   if (!(element instanceof HTMLElement)) {
     return;
   }
   if (!element.matches(FOCUSABLE)) {
     element.setAttribute('tabindex', '-1');
   }
-  element.focus();
+  element.focus(options);
 }
 
 /**

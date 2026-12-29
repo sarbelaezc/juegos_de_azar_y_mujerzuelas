@@ -315,7 +315,8 @@ backend.
   después de que el participante actual haya mantenido presionada su tarjeta al menos una vez, con
   puntero o teclado, para que un doble toque no salte a nadie sin ver su rol. Cada turno y cada
   ronda empiezan con el botón deshabilitado; reordenar no lo vuelve a deshabilitar.
-- Al pasar al siguiente, se anuncia a los lectores de pantalla de quién es el turno.
+- Al pasar al siguiente, el foco va a «Jugador N de M», que incluye el nombre para los lectores de
+  pantalla: así se anuncia de quién es el turno y el teclado no pierde su lugar.
 - Desde el reparto de roles hasta los resultados, la pantalla se mantiene encendida (Wake Lock
   API) para que no se apague mientras el dispositivo pasa de mano en mano; se libera al volver a
   los participantes o salir del juego.

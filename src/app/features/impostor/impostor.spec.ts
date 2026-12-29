@@ -196,19 +196,19 @@ describe('Impostor game', () => {
     expect(passButton().disabled).toBe(true);
   });
 
-  it('should announce whose turn it is after passing', async () => {
+  it('should move focus to the turn after passing, naming the next player', async () => {
     await enterNames(['Ana', 'Beto', 'Cami']);
     await clickButton('Repartir roles');
-    const announcement = compiled.querySelector('[data-testid="turn-announcement"]');
-    expect(announcement?.getAttribute('aria-live')).toBe('polite');
-    expect(announcement?.getAttribute('aria-atomic')).toBe('true');
-    expect(announcement?.classList.contains('sr-only')).toBe(true);
+    const turn = compiled.querySelector('[data-stage-focus]');
+    expect(turn?.textContent?.trim()).toBe('Jugador 1 de 3: Ana');
 
     await holdRoleCard();
     await clickButton('Siguiente participante');
 
-    expect(compiled.querySelector('[data-testid="turn-announcement"]')).toBe(announcement);
-    expect(announcement?.textContent?.trim()).toBe('Turno de Beto, jugador 2 de 3.');
+    expect(document.activeElement).toBe(turn);
+    expect(turn?.textContent?.trim()).toBe('Jugador 2 de 3: Beto');
+    // El foco ya lo anuncia: una región viva lo repetiría.
+    expect(compiled.querySelector('app-impostor-reveal [aria-live]')).toBeNull();
   });
 
   it('shows a compact heading while playing', async () => {
@@ -333,7 +333,7 @@ describe('Impostor game', () => {
       expect(focused()).toBe('Orden de participantes');
 
       await clickButton('Repartir roles');
-      expect(focused()).toBe('Jugador 1 de 3');
+      expect(focused()).toBe('Jugador 1 de 3: Ana');
 
       await dealAllRoles(3);
       expect(focused()).toBe('¡A debatir!');

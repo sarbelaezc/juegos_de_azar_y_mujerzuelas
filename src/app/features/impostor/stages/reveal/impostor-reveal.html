@@ -1,7 +1,12 @@
 @if (game.currentPlayer(); as player) {
   <div class="card p-5 shadow-card sm:p-8">
-    <span class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark" data-stage-focus>
-      Jugador {{ game.reviewTurn() }} de {{ game.players().length }}
+    <span
+      #turn
+      class="text-xs font-bold uppercase tracking-[0.1em] text-accent-dark"
+      data-stage-focus
+    >
+      Jugador {{ game.reviewTurn() }} de {{ game.players().length
+      }}<span class="sr-only">: {{ player.name }}</span>
     </span>
 
     <p id="impostor-card-help" class="sr-only">
@@ -67,9 +72,6 @@
     </button>
     <p id="next-player-help" class="mb-0 mt-3 text-center text-sm text-muted">
       {{ canPass() ? 'Ya puedes continuar.' : 'Mira tu rol en la tarjeta para continuar.' }}
-    </p>
-    <p data-testid="turn-announcement" class="sr-only" aria-live="polite" aria-atomic="true">
-      Turno de {{ player.name }}, jugador {{ game.reviewTurn() }} de {{ game.players().length }}.
     </p>
   </div>
 

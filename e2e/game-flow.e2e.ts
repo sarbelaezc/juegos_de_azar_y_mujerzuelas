@@ -133,6 +133,34 @@ test('un doble clic en el botón no salta a nadie', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Siguiente participante' })).toBeDisabled();
 });
 
+test('con teclado, al pasar el foco va al turno del siguiente sin ocultar la tarjeta', async ({
+  page,
+}) => {
+  await reachReveal(page);
+  // Una pantalla baja obliga a desplazarse para llegar al botón.
+  await page.setViewportSize({ width: 320, height: 480 });
+  const card = page.getByTestId('impostor-card-button');
+  const next = page.getByRole('button', { name: 'Siguiente participante' });
+  await expect(page.locator('[data-stage-focus]')).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(card).toBeFocused();
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(next).toBeEnabled();
+  await page.keyboard.press('Tab');
+  await expect(next).toBeFocused();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.keyboard.press('Enter');
+
+  const turn = page.locator(':focus');
+  await expect(turn).toHaveText('Jugador 2 de 4: Beto');
+  await expect(turn).toBeInViewport({ ratio: 1 });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Tab');
+  await expect(card).toBeFocused();
+});
+
 test('un nombre largo no desborda a 320px', async ({ page }) => {
   const longName = 'M'.repeat(30);
   await reachReveal(page, [longName, ...PLAYERS.slice(1)]);
