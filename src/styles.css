@@ -265,14 +265,9 @@
 }
 
 @keyframes result-slam {
+  /* Nunca más grande que su sitio: ensancharía la página un instante. */
   0% {
-    opacity: 0;
-    transform: scale(1.18) rotate(-2deg);
-  }
-
-  60% {
-    opacity: 1;
-    transform: scale(0.98);
+    transform: scale(0.8) rotate(-3deg);
   }
 
   100% {

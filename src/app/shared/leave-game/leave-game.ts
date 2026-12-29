@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, effect, inject, signal } from '@angular/core';
-import { CanDeactivateFn } from '@angular/router';
+import { CanDeactivateFn, NavigationSkipped, Router } from '@angular/router';
 
 /**
  * Pide confirmación antes de perder una partida en curso. Dentro de la aplicación pregunta
@@ -15,6 +15,15 @@ export class LeaveGame {
 
   /** Si se está esperando la respuesta de quien juega. */
   readonly asking = this.askingState.asReadonly();
+
+  constructor() {
+    // «Atrás» y luego «adelante» con la pregunta abierta: ya no hay salida que confirmar.
+    inject(Router).events.subscribe((event) => {
+      if (event instanceof NavigationSkipped && this.askingState()) {
+        this.answer(false);
+      }
+    });
+  }
 
   /** Debe llamarse en un contexto de inyección (por ejemplo, el constructor de un componente). */
   confirmWhile(playing: () => boolean): void {

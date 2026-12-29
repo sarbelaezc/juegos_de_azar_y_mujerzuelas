@@ -231,47 +231,77 @@ test('la tarjeta vibra igual para todos al revelar', async ({ page }) => {
   expect(calls).toEqual(Array(PLAYERS.length).fill(30));
 });
 
-for (const viewport of [
-  { width: 320, height: 568 },
-  { width: 375, height: 800 },
-  { width: 667, height: 375 },
+for (const { width, height, fontSize } of [
+  { width: 320, height: 568, fontSize: 16 },
+  { width: 375, height: 800, fontSize: 16 },
+  { width: 667, height: 375, fontSize: 16 },
+  { width: 320, height: 568, fontSize: 24 },
+  { width: 360, height: 740, fontSize: 24 },
 ]) {
-  test(`la palabra de Charadas es grande y cabe entera a ${viewport.width}x${viewport.height}`, async ({
+  test(`las palabras de Charadas son grandes y no se parten a ${width}x${height} con letra de ${fontSize}px`, async ({
     page,
   }) => {
-    await page.setViewportSize(viewport);
+    const bank = Object.values(CHARADES).flat();
+    const longestToken = (text: string) => Math.max(...text.split(' ').map((word) => word.length));
+    const texts = [
+      'Sol',
+      'Perro',
+      ...[...bank].sort((a, b) => longestToken(b) - longestToken(a)).slice(0, 15),
+      ...[...bank].sort((a, b) => b.length - a.length).slice(0, 10),
+    ];
+    await page.setViewportSize({ width, height });
     await page.goto('/charadas');
-    // Reemplaza las palabras del banco por las más largas y una corta, sin depender del azar.
-    const longest = Object.values(CHARADES)
-      .flat()
-      .sort(
-        (a, b) =>
-          Math.max(...b.split(' ').map((word) => word.length)) -
-            Math.max(...a.split(' ').map((word) => word.length)) || b.length - a.length,
-      )
-      .slice(0, 12);
-    const phrases = [...Object.values(CHARADES).flat()].sort((a, b) => b.length - a.length).slice(0, 12);
+    await page.evaluate((size) => (document.documentElement.style.fontSize = `${size}px`), fontSize);
     await page.getByRole('button', { name: 'Empezar a jugar' }).click();
     await holdCard(page, 'charades-card');
 
-    const results = await page.getByTestId('charades-word').evaluate((word: HTMLElement, texts) => {
+    // Prueba cada palabra en varios anchos: el ajuste se repite cuando cambia el contenedor.
+    const problems = await page.getByTestId('charades-word').evaluate(async (word: HTMLElement, list) => {
       const box = word.parentElement!;
-      const original = parseFloat(getComputedStyle(word).fontSize);
-      const fits = () => word.scrollWidth <= box.clientWidth && word.offsetHeight <= box.clientHeight;
-      const fitsNow = fits();
-      word.style.overflowWrap = 'normal';
-      word.style.fontSize = `${original + 4}px`;
-      const own = { size: original, fits: fitsNow, couldGrow: original < 128 && fits() };
-      // Con el tamaño mínimo (24px) ninguna palabra debe partirse ni salirse.
-      word.style.fontSize = '24px';
-      return { own, bad: texts.filter((text) => ((word.textContent = text), !fits())) };
-    }, [...longest, ...phrases]);
+      const found: string[] = [];
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const fullWidth = box.clientWidth;
+      for (const text of list) {
+        word.textContent = text;
+        for (let cut = 0; cut < 6; cut += 1) {
+          box.style.width = `${fullWidth - cut - 0.4}px`;
+          await frame();
+          await frame();
+          const size = parseFloat(getComputedStyle(word).fontSize);
+          const lines = word.offsetHeight;
+          word.style.overflowWrap = 'normal';
+          const split = word.offsetHeight !== lines;
+          word.style.overflowWrap = '';
+          if (split || lines > box.clientHeight) {
+            found.push(`${text} (${size}px, -${cut}px)`);
+          }
+          if (text === 'Sol' && size < 80) {
+            found.push(`Sol muy pequeña: ${size}px`);
+          }
+        }
+      }
+      return found;
+    }, texts);
 
-    expect(results.own).toMatchObject({ fits: true, couldGrow: false });
-    expect(results.own.size).toBeGreaterThan(40);
-    expect(results.bad).toEqual([]);
+    expect(problems).toEqual([]);
   });
 }
+
+test('al girar el celular, la palabra revelada se vuelve a ajustar', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/charadas');
+  await page.getByRole('button', { name: 'Empezar a jugar' }).click();
+  await page.getByTestId('charades-card-button').focus();
+  await page.keyboard.down('Enter');
+  const word = page.getByTestId('charades-word');
+  await word.evaluate((element) => (element.textContent = 'Rompecabezas'));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await expect
+    .poll(() => word.evaluate((element: HTMLElement) => element.offsetHeight / parseFloat(getComputedStyle(element).lineHeight)))
+    .toBeLessThan(1.5);
+});
 
 for (const { outcome, votes, title } of [
   { outcome: 'gana el grupo', votes: 'impostor', title: '¡Encontraron al impostor!' },
@@ -296,7 +326,19 @@ for (const { outcome, votes, title } of [
           ).length,
       );
     expect(await animations()).toBe(0);
+    await page.setViewportSize({ width: 600, height: 340 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     expect(await animations()).toBeGreaterThan(0);
+    // En ningún momento de la animación se ensancha la página.
+    const widest = await page.evaluate(() => {
+      const running = document.getAnimations();
+      return Math.max(
+        ...[0, 50, 150, 300, 440].map((time) => {
+          running.forEach((animation) => (animation.currentTime = time));
+          return document.documentElement.scrollWidth;
+        }),
+      );
+    });
+    expect(widest).toBe(600);
   });
 }

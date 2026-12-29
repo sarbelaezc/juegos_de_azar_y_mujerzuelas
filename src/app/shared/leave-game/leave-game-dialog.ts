@@ -31,8 +31,8 @@ import { LeaveGame } from './leave-game';
             Se perderá lo que llevan jugado.
           </p>
           <div class="flex flex-col gap-3 sm:flex-row">
-            <button class="flex-1 btn-primary" type="button" (click)="answer(false)">Seguir jugando</button>
-            <button class="flex-1 btn-secondary" type="button" (click)="answer(true)">Salir</button>
+            <button class="flex-1 btn-primary" type="button" (click)="leaveGame.answer(false)">Seguir jugando</button>
+            <button class="flex-1 btn-secondary" type="button" (click)="leaveGame.answer(true)">Salir</button>
           </div>
         </div>
       }
@@ -42,7 +42,7 @@ import { LeaveGame } from './leave-game';
 })
 export class LeaveGameDialog {
   protected readonly leaveGame = inject(LeaveGame);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private answered = false;
 
   constructor() {
@@ -52,24 +52,24 @@ export class LeaveGameDialog {
         // Con el contenido ya pintado, para que el foco llegue al título.
         afterNextRender(
           () => {
-            const dialog = this.dialog().nativeElement;
-            if (!dialog.open) {
+            const dialog = this.dialog()?.nativeElement;
+            if (dialog && !dialog.open) {
               dialog.showModal();
             }
           },
           { injector },
         );
+        return;
+      }
+      const dialog = this.dialog()?.nativeElement;
+      if (dialog?.open) {
+        this.answered = true;
+        dialog.close();
       }
     });
   }
 
-  protected answer(leave: boolean): void {
-    this.answered = true;
-    this.leaveGame.answer(leave);
-    this.dialog().nativeElement.close();
-  }
-
-  /** Cerrado con Escape. Tras un botón ya hay respuesta, y este evento puede llegar tarde. */
+  /** Cerrado con Escape. Si ya había respuesta, este evento puede llegar tarde y no cuenta. */
   protected onClose(): void {
     if (!this.answered) {
       this.leaveGame.answer(false);
@@ -79,8 +79,8 @@ export class LeaveGameDialog {
 
   /** El contenido cubre todo el diálogo: un clic directo sobre él es un clic en el fondo. */
   protected closeFromBackdrop(event: Event): void {
-    if (event.target === this.dialog().nativeElement) {
-      this.answer(false);
+    if (event.target === this.dialog()?.nativeElement) {
+      this.leaveGame.answer(false);
     }
   }
 }

@@ -54,6 +54,18 @@ test('«atrás» también pregunta, y quedarse no rompe el historial', async ({ 
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('«adelante» con la pregunta abierta la cierra y sigue la partida', async ({ page }) => {
+  await startCharadas(page);
+  await page.evaluate(() => history.back());
+  await expect(dialog(page)).toBeVisible();
+
+  await page.evaluate(() => history.forward());
+
+  await expect(dialog(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/charadas$/);
+  await expect(page.getByTestId('charades-card')).toBeVisible();
+});
+
 test('recargar avisa solo con la partida en curso', async ({ page }) => {
   let warnings = 0;
   page.on('dialog', async (prompt) => {
