@@ -47,6 +47,8 @@ async function reachVoting(page: Page): Promise<void> {
   await enterNames(page, ['Ana', 'Beto', 'Cami', 'Diego']);
   await clickButton(page, 'Repartir roles');
   for (let index = 0; index < 4; index += 1) {
+    // Presionar antes de que se dibuje el turno contaría para el jugador anterior.
+    await page.getByText(`Jugador ${index + 1} de 4`).waitFor();
     // Con el teclado no hace falta esperar al giro para que se habilite el botón.
     await page.getByTestId('impostor-card-button').press('Enter');
     await clickButton(page, index === 3 ? 'Terminar reparto' : 'Siguiente participante');
