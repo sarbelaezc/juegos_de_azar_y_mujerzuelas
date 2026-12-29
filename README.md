@@ -76,6 +76,8 @@ cargan el CSS ni el service worker:
 - **Navegación** (`navigation.e2e.ts`): cada página tiene su título y, al cambiar de página, el
   foco va al título de la nueva; la primera carga no mueve el foco.
 - **Tema** (`theme.e2e.ts`): sigue al dispositivo, el botón lo cambia y la elección se conserva.
+- **Reglas y compartir** (`help-share.e2e.ts`): el diálogo de reglas es accesible y conserva la
+  partida, y el enlace se copia cuando no hay menú de compartir.
 - **Alojamiento** (`hosting.e2e.ts`): caché de un año solo para los archivos con hash y
   `robots.txt` servido como texto.
 
@@ -123,10 +125,13 @@ dibujan distinto en cada uno; el CI usa las de Linux. Si cambias el aspecto a pr
     │   └── shared/
     │       ├── focus/                # Foco al cambiar de etapa o de página
     │       ├── hold-to-reveal/       # Directiva de mantener presionado para revelar
+    │       ├── how-to-play/          # Botón y diálogo con las reglas de cada juego
     │       ├── random/               # Azar inyectable (RANDOM), sacar y mezclar
     │       ├── screen-wake-lock/     # Mantener la pantalla encendida durante una partida
+    │       ├── share-link/           # Compartir o copiar el enlace del sitio
     │       ├── site-header/          # Encabezado compartido, con el botón de tema
-    │       └── theme/                # Tema claro u oscuro, elegido o del dispositivo
+    │       ├── theme/                # Tema claro u oscuro, elegido o del dispositivo
+    │       └── update-notice/        # Aviso de versión nueva
     ├── testing/                      # Ayudas para pruebas (azar fijo, Wake Lock simulado)
     ├── index.html
     ├── main.ts
@@ -189,8 +194,10 @@ backend.
   `npm run build` ejecuta `scripts/ngsw-index-sin-hash.mjs`, que quita de `ngsw.json` solo el hash
   de `/index.html`; los JS y CSS siguen verificándose. Compila siempre con `npm run build`, no con
   `ng build` directamente.
-- Al publicar una versión nueva, quien ya tenga la aplicación la recibe en la siguiente visita:
-  el service worker la descarga en segundo plano y la usa al volver a abrirla.
+- Al publicar una versión nueva, el service worker la descarga en segundo plano y la aplicación
+  avisa cuando está lista (`shared/update-notice`). **Actualizar** recarga la página; **Ahora no**
+  oculta el aviso y la versión se usa al volver a abrirla. Nunca se recarga sola, porque se
+  perdería la partida en curso. También busca versiones nuevas al volver a primer plano.
 - `public/manifest.webmanifest` define nombre, colores e íconos (`public/icons/`, con una
   versión adaptable `maskable`). `public/apple-touch-icon.png` es el ícono para iOS.
 - `src/index.html` incluye la descripción y las etiquetas Open Graph para que el enlace muestre
@@ -232,6 +239,11 @@ backend.
 - Todas las tarjetas comparten el mismo estilo: ningún juego se resalta sobre los demás. Si en el
   futuro se destaca uno (por ejemplo, por ser nuevo), debe ir con una etiqueta visible que
   explique el motivo.
+- El botón **Compartir con el grupo** del home abre el menú de compartir del dispositivo; si no
+  existe, copia el enlace, y si tampoco se puede copiar, lo muestra.
+- Cada juego tiene un botón **¿Cómo se juega?** (`shared/how-to-play`), disponible en todas sus
+  etapas, que abre las reglas en un diálogo sin interrumpir la partida. Si cambian las reglas de
+  un juego, actualiza también ese texto.
 - El footer del home ofrece un enlace accesible al repositorio oficial de GitHub.
 
 ### Comportamiento que se debe conservar en Charadas

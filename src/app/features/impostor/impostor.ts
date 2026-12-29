@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { focusOnStageChange } from '../../shared/focus/focus';
+import { HowToPlay } from '../../shared/how-to-play/how-to-play';
 import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import { ImpostorGame } from './impostor-game';
@@ -14,6 +15,7 @@ import { ImpostorVoting } from './stages/voting/impostor-voting';
   selector: 'app-impostor',
   imports: [
     SiteHeader,
+    HowToPlay,
     ImpostorSetup,
     ImpostorPlayers,
     ImpostorReveal,

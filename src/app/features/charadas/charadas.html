@@ -9,10 +9,22 @@
     <h1 id="charadas-title" class="mb-3 font-display text-5xl font-medium tracking-[-0.06em] text-ink sm:text-7xl">
       Charadas
     </h1>
-    <p class="mb-6 max-w-xl text-base leading-7 text-muted sm:mb-8 sm:text-lg">
+    <p class="mb-1 max-w-xl text-base leading-7 text-muted sm:text-lg">
       Actúa la palabra sin hablar. Elige una dificultad, pasa el dispositivo a quien actúa y
       ¡que los demás adivinen!
     </p>
+    <app-how-to-play class="mb-4 block sm:mb-6" game="Charadas">
+      <li>Elijan una dificultad y quién actúa primero.</li>
+      <li>
+        Quien actúa mantiene presionada la tarjeta para ver la palabra, sin que nadie más mire. Al
+        soltarla, se oculta.
+      </li>
+      <li>Representa la palabra solo con gestos: sin hablar, hacer sonidos ni señalar letras.</li>
+      <li>
+        Cuando el grupo adivine, toca <strong>Siguiente palabra</strong> y pasa el dispositivo a otra
+        persona.
+      </li>
+    </app-how-to-play>
 
     @switch (game.stage()) {
       @case ('setup') {
