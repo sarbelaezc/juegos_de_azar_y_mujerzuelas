@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { focusElement } from '../../../../shared/focus/focus';
+import { focusInPlace } from '../../../../shared/focus/focus';
 import { HoldToReveal } from '../../../../shared/hold-to-reveal/hold-to-reveal';
 import { ImpostorGame } from '../../impostor-game';
 
@@ -44,18 +44,9 @@ export class ImpostorReveal {
     // El botón queda deshabilitado y perdería el foco: va al turno nuevo, que además lo anuncia.
     // Al terminar el reparto, el foco lo mueve el cambio de etapa.
     if (this.game.stage() === 'reveal') {
-      afterNextRender(() => this.focusTurn(), { injector: this.injector });
+      afterNextRender(() => focusInPlace(this.turn()?.nativeElement), {
+        injector: this.injector,
+      });
     }
-  }
-
-  private focusTurn(): void {
-    const turn = this.turn()?.nativeElement;
-    if (!turn) {
-      return;
-    }
-    // El desplazamiento propio de focus() centra el elemento y puede cortar la tarjeta que
-    // está debajo; 'nearest' mueve lo justo.
-    focusElement(turn, { preventScroll: true });
-    turn.scrollIntoView?.({ block: 'nearest' });
   }
 }

@@ -47,7 +47,10 @@ export class HoldToReveal {
     }
 
     event.preventDefault();
-    this.holdStart.emit();
+    // Una tecla que ya venía presionada desde otro control no debe revelar la tarjeta.
+    if (!event.repeat) {
+      this.holdStart.emit();
+    }
   }
 
   protected onKeyUp(event: KeyboardEvent): void {

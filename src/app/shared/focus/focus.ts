@@ -21,6 +21,15 @@ export function focusElement(element: Element | null, options?: FocusOptions): v
 }
 
 /**
+ * Enfoca un elemento desplazando la página lo justo para verlo. El desplazamiento propio de
+ * focus() lo centra y puede cortar lo que tiene al lado.
+ */
+export function focusInPlace(element: Element | null | undefined): void {
+  focusElement(element ?? null, { preventScroll: true });
+  element?.scrollIntoView?.({ block: 'nearest' });
+}
+
+/**
  * Cada vez que cambia `stage`, lleva el foco a la etapa nueva (WCAG 2.4.3): así quien usa
  * teclado o lector de pantalla no queda al principio de la página cuando desaparece el botón que
  * pulsó. La primera etapa no mueve el foco. Debe llamarse en un contexto de inyección.

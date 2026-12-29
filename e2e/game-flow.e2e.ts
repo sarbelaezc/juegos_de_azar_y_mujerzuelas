@@ -1,29 +1,15 @@
 import { Page } from '@playwright/test';
 import WORDS from '../src/app/features/impostor/impostor-words.json';
 import { expect, test } from './fixtures';
+import { enterNames, holdCard } from './screens';
 
 const PLAYERS = ['Ana', 'Beto', 'Cami', 'Diego'];
 
 async function reachReveal(page: Page, players: string[] = PLAYERS): Promise<void> {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/impostor');
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  const inputs = page.locator('input[id^="player-name-"]');
-  for (const [index, name] of players.entries()) {
-    await inputs.nth(index).fill(name);
-  }
-  await page.getByRole('button', { name: 'Revisar participantes' }).click();
+  await enterNames(page, players);
   await page.getByRole('button', { name: 'Repartir roles' }).click();
-}
-
-/** Mantiene presionada la tarjeta hasta que termina el giro. */
-async function holdCard(page: Page): Promise<void> {
-  const card = page.getByTestId('impostor-card');
-  await card.scrollIntoViewIfNeeded();
-  const box = (await card.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
 }
 
 /** Lo que alguien puede distinguir sin leer la tarjeta: colores y tamaño. */
@@ -47,7 +33,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const looks: Awaited<ReturnType<typeof cardLook>>[] = [];
     let impostors = 0;
     for (let index = 0; index < PLAYERS.length; index += 1) {
-      await holdCard(page);
+      await holdCard(page, 'impostor-card');
       impostors += await page.getByText('Eres el impostor').count();
       looks.push(await cardLook(page));
       await page.mouse.up();
@@ -79,7 +65,7 @@ for (const { width, fontSize } of [
     // Recorre los turnos hasta tener en pantalla la tarjeta de cada rol y le prueba todo el banco.
     const tallest: Record<string, number> = {};
     for (let index = 0; index < PLAYERS.length; index += 1) {
-      await holdCard(page);
+      await holdCard(page, 'impostor-card');
       const role = (await page.getByTestId('secret-word').count()) ? 'word' : 'impostor';
       tallest[role] = await card.evaluate((element: HTMLElement, bank) => {
         const set = (testId: string, text: string) => {
@@ -112,7 +98,7 @@ for (const { width, fontSize } of [
 test('la lista se cierra al pasar al siguiente', async ({ page }) => {
   await reachReveal(page);
   const moveAna = page.locator('button[aria-label="Mover a Ana hacia arriba"]');
-  await holdCard(page);
+  await holdCard(page, 'impostor-card');
   await page.mouse.up();
   await page.getByText('Cambiar orden o jugadores').click();
   await expect(moveAna).toBeVisible();
@@ -124,7 +110,7 @@ test('la lista se cierra al pasar al siguiente', async ({ page }) => {
 
 test('un doble clic en el botón no salta a nadie', async ({ page }) => {
   await reachReveal(page);
-  await holdCard(page);
+  await holdCard(page, 'impostor-card');
   await page.mouse.up();
 
   await page.getByRole('button', { name: 'Siguiente participante' }).dblclick();
@@ -178,11 +164,11 @@ test('las palabras más largas del banco no se parten a 320px', async ({ page })
   await reachReveal(page);
 
   // Avanza hasta un turno que no sea del impostor para tener la palabra en pantalla.
-  await holdCard(page);
+  await holdCard(page, 'impostor-card');
   if (!(await page.getByTestId('secret-word').count())) {
     await page.mouse.up();
     await page.getByRole('button', { name: 'Siguiente participante' }).click();
-    await holdCard(page);
+    await holdCard(page, 'impostor-card');
   }
 
   // Una palabra sin espacios solo ocupa más de una línea si se parte a la mitad.
@@ -202,4 +188,27 @@ test('las palabras más largas del banco no se parten a 320px', async ({ page })
 
     expect(broken, `a ${width}px`).toEqual([]);
   }
+});
+
+test('Charadas con teclado: al pasar de palabra el foco va a la tarjeta, que sigue oculta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('/charadas');
+  await page.getByRole('button', { name: 'Empezar a jugar' }).click();
+  const card = page.getByTestId('charades-card-button');
+  const next = page.getByRole('button', { name: 'Siguiente palabra' });
+  await card.press('Space');
+  await expect(next).toBeEnabled();
+  await next.focus();
+
+  // Una segunda pulsación sin soltar es la repetición automática de una tecla mantenida.
+  await page.keyboard.down('Enter');
+  await expect(card).toBeFocused();
+  await page.keyboard.down('Enter');
+
+  await expect(card).toHaveAttribute('aria-pressed', 'false');
+  await expect(next).toBeDisabled();
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await page.keyboard.up('Enter');
 });

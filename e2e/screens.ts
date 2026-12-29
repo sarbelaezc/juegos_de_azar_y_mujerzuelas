@@ -22,8 +22,10 @@ async function clickButton(page: Page, name: string): Promise<void> {
 }
 
 /** Mantiene presionada una tarjeta de revelado hasta que termina el giro. */
-async function holdCard(page: Page, testId: string): Promise<void> {
-  const box = await page.getByTestId(testId).boundingBox();
+export async function holdCard(page: Page, testId: string): Promise<void> {
+  const card = page.getByTestId(testId);
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
   if (!box) {
     throw new Error(`No se encontró la tarjeta ${testId}`);
   }
@@ -32,7 +34,7 @@ async function holdCard(page: Page, testId: string): Promise<void> {
   await page.waitForTimeout(700);
 }
 
-async function enterNames(page: Page, names: string[]): Promise<void> {
+export async function enterNames(page: Page, names: string[]): Promise<void> {
   await clickButton(page, 'Continuar');
   const inputs = page.locator('input[id^="player-name-"]');
   for (const [index, name] of names.entries()) {

@@ -213,6 +213,9 @@ backend.
 - Al cambiar de pantalla o de etapa, el foco va a la pantalla nueva (su título o, en Charadas, la
   tarjeta), para que quien usa teclado o lector de pantalla no vuelva al inicio de la página. La
   primera carga no mueve el foco.
+- Si el botón pulsado se deshabilita al pasar de turno o de palabra, el foco va a lo siguiente que se
+  usa: el turno en Impostor y la tarjeta en Charadas. Una tecla que sigue presionada al llegar a la
+  tarjeta no la revela.
 - Cada página tiene su propio título. `e2e/navigation.e2e.ts` comprueba ambas reglas, que AXE no
   revisa.
 

@@ -13,6 +13,7 @@
       Mantén presionada la tarjeta para ver la palabra y suéltala para ocultarla.
     </p>
     <button
+      #card
       data-testid="charades-card-button"
       data-stage-focus
       appHoldToReveal
@@ -58,7 +59,7 @@
         type="button"
         [disabled]="!game.currentWordWasRevealed()"
         aria-describedby="next-word-help"
-        (click)="game.nextWord()"
+        (click)="nextWord()"
       >
         Siguiente palabra
       </button>
