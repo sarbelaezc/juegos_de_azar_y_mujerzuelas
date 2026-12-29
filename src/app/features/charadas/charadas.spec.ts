@@ -35,6 +35,26 @@ describe('Charadas game', () => {
     compiled = fixture.nativeElement as HTMLElement;
   });
 
+  it('shows a compact heading while playing', async () => {
+    const button = (text: string) =>
+      Array.from(compiled.querySelectorAll('button')).find((candidate) =>
+        candidate.textContent?.includes(text),
+      );
+    expect(compiled.textContent).toContain('Actúa la palabra sin hablar');
+
+    button('Empezar a jugar')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compiled.textContent).not.toContain('Actúa la palabra sin hablar');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Charadas');
+    expect(button('¿Cómo se juega?')).toBeTruthy();
+
+    button('Cambiar dificultad')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compiled.textContent).toContain('Actúa la palabra sin hablar');
+  });
+
   it('should provide a word bank for every difficulty', () => {
     expect(CHARADES_WORDS.facil.length).toBeGreaterThan(0);
     expect(CHARADES_WORDS.intermedio.length).toBeGreaterThan(0);

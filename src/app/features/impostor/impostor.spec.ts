@@ -122,6 +122,20 @@ describe('Impostor game', () => {
     ).map((item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? '');
   }
 
+  it('shows a compact heading while playing', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    expect(compiled.textContent).toContain('Todos reciben una palabra secreta');
+
+    await clickButton('Repartir roles');
+    expect(compiled.textContent).not.toContain('Todos reciben una palabra secreta');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Impostor');
+    expect(
+      Array.from(compiled.querySelectorAll('button')).some((button) =>
+        button.textContent?.includes('¿Cómo se juega?'),
+      ),
+    ).toBe(true);
+  });
+
   it('should remember the participants after reloading the page', async () => {
     await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
     compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Beto hacia arriba"]')?.click();

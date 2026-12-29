@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { focusOnStageChange } from '../../shared/focus/focus';
 import { HowToPlay } from '../../shared/how-to-play/how-to-play';
 import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
@@ -17,6 +17,8 @@ import { CharadasSetup } from './stages/setup/charadas-setup';
 })
 export class Charadas {
   protected readonly game = inject(CharadasGame);
+  /** Con la partida en marcha el encabezado se reduce a una fila. */
+  protected readonly compact = computed(() => this.game.stage() !== 'setup');
 
   constructor() {
     focusOnStageChange(() => this.game.stage());
