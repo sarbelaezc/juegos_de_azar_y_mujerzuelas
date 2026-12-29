@@ -21,9 +21,9 @@ import { ImpostorGame } from '../../impostor-game';
 })
 export class ImpostorReveal {
   protected readonly game = inject(ImpostorGame);
-  /** Quién ya mantuvo presionada su tarjeta; por id, para que reordenar no lo pierda. */
   private readonly injector = inject(Injector);
   private readonly turn = viewChild<ElementRef<HTMLElement>>('turn');
+  /** Quién ya mantuvo presionada su tarjeta; por id, para que reordenar no lo pierda. */
   private readonly heldPlayerId = signal<number | null>(null);
   protected readonly canPass = computed(
     () => this.heldPlayerId() === this.game.currentPlayer()?.id,
