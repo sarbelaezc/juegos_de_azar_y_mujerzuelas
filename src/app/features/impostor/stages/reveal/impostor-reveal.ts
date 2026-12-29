@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { focusInPlace } from '../../../../shared/focus/focus';
 import { HoldToReveal } from '../../../../shared/hold-to-reveal/hold-to-reveal';
 import { ImpostorGame } from '../../impostor-game';
 
@@ -10,4 +21,32 @@ import { ImpostorGame } from '../../impostor-game';
 })
 export class ImpostorReveal {
   protected readonly game = inject(ImpostorGame);
+  private readonly injector = inject(Injector);
+  private readonly turn = viewChild<ElementRef<HTMLElement>>('turn');
+  /** Quién ya mantuvo presionada su tarjeta; por id, para que reordenar no lo pierda. */
+  private readonly heldPlayerId = signal<number | null>(null);
+  protected readonly canPass = computed(
+    () => this.heldPlayerId() === this.game.currentPlayer()?.id,
+  );
+
+  protected reveal(playerId: number): void {
+    this.heldPlayerId.set(playerId);
+    this.game.revealCard();
+  }
+
+  protected passToNextPlayer(): void {
+    // El botón deshabilitado no basta: un doble toque puede llegar antes de que se repinte.
+    if (!this.canPass()) {
+      return;
+    }
+
+    this.game.passToNextPlayer();
+    // El botón queda deshabilitado y perdería el foco: va al turno nuevo, que además lo anuncia.
+    // Al terminar el reparto, el foco lo mueve el cambio de etapa.
+    if (this.game.stage() === 'reveal') {
+      afterNextRender(() => focusInPlace(this.turn()?.nativeElement), {
+        injector: this.injector,
+      });
+    }
+  }
 }

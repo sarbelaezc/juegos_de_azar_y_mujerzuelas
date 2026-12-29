@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
+import { LeaveGame } from '../leave-game/leave-game';
 
 /**
  * Avisa cuando el service worker ya descargó una versión nueva. Nunca recarga por su cuenta,
@@ -30,6 +31,7 @@ import { SwUpdate } from '@angular/service-worker';
 export class UpdateNotice {
   protected readonly visible = signal(false);
   private readonly document = inject(DOCUMENT);
+  private readonly leaveGame = inject(LeaveGame);
 
   constructor() {
     const updates = inject(SwUpdate);
@@ -57,6 +59,8 @@ export class UpdateNotice {
   }
 
   protected update(): void {
+    // El aviso ya dice que se reinicia la partida: el navegador no debe preguntarlo otra vez.
+    this.leaveGame.skipReloadWarning();
     this.document.location.reload();
   }
 }

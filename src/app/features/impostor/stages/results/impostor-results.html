@@ -1,7 +1,34 @@
 <div class="card p-5 shadow-card sm:p-7">
-  <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación completada</p>
-  <h2 class="mb-3 font-display text-3xl font-medium text-ink sm:text-4xl" data-stage-focus>{{ game.resultSummary().title }}</h2>
-  <p class="mb-5 text-sm leading-6 text-muted">{{ game.resultSummary().description }}</p>
+  <div
+    class="relative mb-5 overflow-hidden rounded-xl border px-4 py-6 text-center"
+    data-testid="result-banner"
+    [class]="
+      game.outcome() === 'found'
+        ? 'border-amber-200 bg-amber-100'
+        : game.outcome() === 'escaped'
+          ? 'result-slam border-red-200 bg-red-50'
+          : 'border-line bg-page'
+    "
+  >
+    @if (game.outcome() === 'found') {
+      <span class="confetti" aria-hidden="true">
+        @for (piece of confetti; track $index) {
+          <span></span>
+        }
+      </span>
+    }
+    <span class="mx-auto mb-3 grid size-14 place-items-center text-5xl leading-none" aria-hidden="true">
+      @switch (game.outcome()) {
+        @case ('found') { 🎉 }
+        @case ('partial') { 👀 }
+        @case ('tie') { 🤝 }
+        @case ('escaped') { <app-game-icon class="size-14 text-red-800" name="impostor" /> }
+      }
+    </span>
+    <p class="mb-2 text-xs font-bold uppercase tracking-[0.1em] text-accent-dark">Votación completada</p>
+    <h2 class="mb-2 font-display text-3xl font-medium text-ink sm:text-4xl" data-stage-focus>{{ game.resultSummary().title }}</h2>
+    <p class="mb-0 text-sm leading-6 text-ink">{{ game.resultSummary().description }}</p>
+  </div>
 
   <ol class="mb-6 space-y-2" aria-label="Votos recibidos por participante">
     @for (entry of game.voteTally(); track entry.id) {

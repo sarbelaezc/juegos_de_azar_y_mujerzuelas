@@ -122,6 +122,130 @@ describe('Impostor game', () => {
     ).map((item) => item.textContent?.replace(/\s+/g, ' ').trim() ?? '');
   }
 
+  function passButton(): HTMLButtonElement {
+    return Array.from(compiled.querySelectorAll('button')).find((button) =>
+      /Siguiente participante|Terminar reparto/.test(button.textContent ?? ''),
+    )!;
+  }
+
+  const currentReviewer = () =>
+    compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim();
+
+  it('should not allow passing until the current player has held the card', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    expect(passButton().disabled).toBe(true);
+    const helpId = passButton().getAttribute('aria-describedby');
+    const help = () => compiled.querySelector(`#${helpId}`)?.textContent?.trim();
+    expect(help()).toBe('Mira tu rol en la tarjeta para continuar.');
+
+    await holdRoleCard();
+    await releaseRoleCard();
+    expect(passButton().disabled).toBe(false);
+    expect(help()).toBe('Ya puedes continuar.');
+
+    compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Ana hacia abajo"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(passButton().disabled).toBe(false);
+
+    await clickButton('Siguiente participante');
+    expect(passButton().disabled).toBe(true);
+  });
+
+  for (const key of [' ', 'Enter']) {
+    it(`should allow passing after holding the card with the keyboard (${key.trim() || 'Space'})`, async () => {
+      await enterNames(['Ana', 'Beto', 'Cami']);
+      await clickButton('Repartir roles');
+      const card = compiled.querySelector('[data-testid="impostor-card-button"]')!;
+
+      card.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      card.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(passButton().disabled).toBe(false);
+    });
+  }
+
+  it('should not skip anyone on a double click', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    await holdRoleCard();
+
+    const button = passButton();
+    button.click();
+    button.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentReviewer()).toBe('Beto');
+    expect(compiled.textContent).toContain('Jugador 2 de 3');
+  });
+
+  it('should start a new round with passing disabled', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    await dealAllRoles(3);
+    await clickButton('Iniciar votación');
+    await addVotes('Ana', 1);
+    await clickButton('Ver resultado');
+    await clickButton('Nueva ronda');
+
+    expect(passButton().disabled).toBe(true);
+  });
+
+  it('should move focus to the turn after passing, naming the next player', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+    const turn = compiled.querySelector('[data-stage-focus]');
+    expect(turn?.textContent?.trim()).toBe('Jugador 1 de 3: Ana');
+
+    await holdRoleCard();
+    await clickButton('Siguiente participante');
+
+    expect(document.activeElement).toBe(turn);
+    expect(turn?.textContent?.trim()).toBe('Jugador 2 de 3: Beto');
+    // El foco ya lo anuncia: una región viva lo repetiría.
+    expect(compiled.querySelector('app-impostor-reveal [aria-live]')).toBeNull();
+  });
+
+  it('shows a compact heading while playing', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    expect(compiled.textContent).toContain('Todos reciben una palabra secreta');
+
+    await clickButton('Repartir roles');
+    expect(compiled.textContent).not.toContain('Todos reciben una palabra secreta');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Impostor');
+    expect(
+      Array.from(compiled.querySelectorAll('button')).some((button) =>
+        button.textContent?.includes('¿Cómo se juega?'),
+      ),
+    ).toBe(true);
+
+    await dealAllRoles(3);
+    await clickButton('Iniciar votación');
+    await addVotes('Ana', 1);
+    await clickButton('Ver resultado');
+    await clickButton('Editar participantes');
+    expect(compiled.textContent).toContain('Todos reciben una palabra secreta');
+  });
+
+  it('keeps the order list folded during the deal', async () => {
+    await enterNames(['Ana', 'Beto', 'Cami']);
+    await clickButton('Repartir roles');
+
+    const front = compiled.querySelector('.flip-card-front');
+    expect(front?.textContent).toContain('Pásale el celular a');
+    expect(front?.querySelector('[data-testid="current-player-name"]')).toBeTruthy();
+
+    const details = compiled.querySelector('details');
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector('summary')?.textContent?.trim()).toBe('Cambiar orden o jugadores');
+    expect(details?.querySelector('section[aria-labelledby="reveal-order-title"]')).toBeTruthy();
+  });
+
   it('should remember the participants after reloading the page', async () => {
     await enterNames(['Ana', 'Beto', 'Cami', 'Diego']);
     compiled.querySelector<HTMLButtonElement>('button[aria-label="Mover a Beto hacia arriba"]')?.click();
@@ -209,7 +333,7 @@ describe('Impostor game', () => {
       expect(focused()).toBe('Orden de participantes');
 
       await clickButton('Repartir roles');
-      expect(focused()).toBe('Jugador 1 de 3');
+      expect(focused()).toBe('Jugador 1 de 3: Ana');
 
       await dealAllRoles(3);
       expect(focused()).toBe('¡A debatir!');
@@ -484,6 +608,7 @@ describe('Impostor game', () => {
         compiled.querySelector('[data-testid="current-player-name"]')?.textContent?.trim() ?? '';
 
       reviewers.push(currentName());
+      await holdRoleCard();
       await clickButton('Siguiente participante');
       expect(currentName()).toBe('Beto');
 
@@ -498,6 +623,7 @@ describe('Impostor game', () => {
 
       for (let step = 0; step < 5 && !compiled.textContent?.includes('¡A debatir!'); step += 1) {
         reviewers.push(currentName());
+        await holdRoleCard();
         await clickButton(
           compiled.textContent?.includes('Terminar reparto') ? 'Terminar reparto' : 'Siguiente participante',
         );
