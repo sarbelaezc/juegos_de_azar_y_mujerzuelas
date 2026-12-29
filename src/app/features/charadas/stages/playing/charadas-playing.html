@@ -1,5 +1,5 @@
 @if (game.currentWord(); as word) {
-  <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-8">
+  <div class="flex flex-1 flex-col rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <span class="rounded-full border border-amber-900/15 bg-white/70 px-3 py-1.5 text-xs font-bold text-accent-dark">
         {{ game.difficultyLabel() }}
@@ -17,7 +17,7 @@
       data-testid="charades-card-button"
       data-stage-focus
       appHoldToReveal
-      class="flip-card my-8 w-full text-center sm:my-10"
+      class="flip-card my-4 flex min-h-56 w-full flex-1 flex-col text-center sm:my-6"
       [class.word-change-a]="game.wordAnimation()"
       [class.word-change-b]="!game.wordAnimation()"
       type="button"
@@ -27,12 +27,12 @@
       (holdEnd)="game.hideWord()"
     >
       <span
-        class="flip-card-inner"
+        class="flip-card-inner flex-1"
         [class.is-flipped]="game.revealed()"
         data-testid="charades-card"
       >
         <span
-          class="flip-card-face flip-card-front rounded-xl border border-amber-900/10 bg-white px-4 py-5"
+          class="flip-card-face flip-card-front flex flex-col justify-center rounded-xl border border-amber-900/10 bg-white px-4 py-5"
           [attr.aria-hidden]="game.revealed()"
         >
           <span class="block font-display text-4xl font-medium tracking-tight text-accent-dark sm:text-5xl">
@@ -45,8 +45,11 @@
           [attr.aria-hidden]="!game.revealed()"
         >
           @if (game.revealed()) {
-            <span data-testid="charades-word" class="block break-words font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-              {{ word }}
+            <!-- Fuera del flujo, para que la palabra se ajuste a la tarjeta y no al revés. -->
+            <span class="absolute inset-4 grid items-center">
+              <span appFitText data-testid="charades-word" class="block min-w-0 break-words font-display leading-tight font-medium tracking-tight text-ink">
+                {{ word }}
+              </span>
             </span>
           }
         </span>
@@ -64,7 +67,7 @@
         Siguiente palabra
       </button>
     </div>
-    <p id="next-word-help" class="mt-3 text-center text-sm text-muted" aria-live="polite">
+    <p id="next-word-help" class="mt-3 min-h-10 text-center text-sm text-muted" aria-live="polite">
       @if (game.currentWordWasRevealed()) {
         Ya puedes pasar a la siguiente palabra.
       } @else {

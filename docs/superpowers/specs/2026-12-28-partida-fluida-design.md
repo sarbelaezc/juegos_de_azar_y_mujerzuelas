@@ -19,8 +19,17 @@ Que la partida se sienta fluida al pasar el celular y que nadie vea ni toque lo 
 
 ## Fuera de alcance
 
-Guardar la partida o confirmar la salida, votación tocando el nombre, botón fijo, vibración,
-colores por juego, animaciones y Charadas a pantalla completa. No cambian las reglas del juego.
+Guardar la partida, votación tocando el nombre, botón fijo y colores por juego. No cambian las
+reglas del juego.
+
+## Ampliación (aprobada después)
+
+- **Confirmar la salida** solo con partida en curso. Se descartó guardarla: el README pide no
+  retomar una ronda de Impostor en curso.
+- **Vibración** corta e idéntica para todos al revelar.
+- **Charadas más grande:** la tarjeta ocupa el alto disponible y la palabra, lo que quepa.
+- **Resultado de Impostor** con ícono, color y animación breve según quién gane.
+- **Íconos propios** por juego; los colores se quedan como estaban.
 
 ## Restricciones
 

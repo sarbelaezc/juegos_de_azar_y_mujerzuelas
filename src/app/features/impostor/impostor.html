@@ -8,7 +8,10 @@
       aria-labelledby="impostor-title"
     >
       @if (!compact()) {
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.11em] text-accent-dark">Deducción y misterio</p>
+        <span class="mb-4 grid size-14 place-items-center rounded-2xl bg-amber-100 text-accent-dark sm:mb-6">
+          <app-game-icon class="size-9" name="impostor" />
+        </span>
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.11em] text-accent-dark sm:mb-3">Deducción y misterio</p>
       }
       <div [class]="compact() ? 'mb-4 flex flex-wrap items-center justify-between gap-x-3' : ''">
         <h1

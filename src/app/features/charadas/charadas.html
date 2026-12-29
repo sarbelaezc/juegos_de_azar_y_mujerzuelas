@@ -1,4 +1,4 @@
-<div class="mx-auto flex min-h-screen w-[calc(100%-2rem)] max-w-[760px] flex-col sm:w-[calc(100%-3rem)]">
+<div class="mx-auto flex min-h-dvh w-[calc(100%-2rem)] max-w-[760px] flex-col sm:w-[calc(100%-3rem)]">
   <app-site-header backLink="/" />
   <main class="flex flex-1 flex-col">
     <section
@@ -7,8 +7,8 @@
       aria-labelledby="charadas-title"
     >
     @if (!compact()) {
-      <span class="mb-4 grid size-14 place-items-center rounded-2xl bg-amber-100 text-3xl sm:mb-6" aria-hidden="true">
-        🎭
+      <span class="mb-4 grid size-14 place-items-center rounded-2xl bg-amber-100 text-accent-dark sm:mb-6">
+        <app-game-icon class="size-9" name="charadas" />
       </span>
       <p class="mb-2 text-xs font-bold uppercase tracking-[0.11em] text-accent-dark sm:mb-3">A jugar en grupo</p>
     }
@@ -45,7 +45,7 @@
         <app-charadas-setup />
       }
       @case ('playing') {
-        <app-charadas-playing />
+        <app-charadas-playing class="flex flex-1 flex-col" />
       }
       @case ('finished') {
         <app-charadas-finished />

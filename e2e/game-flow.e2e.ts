@@ -1,7 +1,8 @@
 import { Page } from '@playwright/test';
+import CHARADES from '../src/app/features/charadas/charadas-words.json';
 import WORDS from '../src/app/features/impostor/impostor-words.json';
 import { expect, test } from './fixtures';
-import { enterNames, holdCard } from './screens';
+import { dealRoles, enterNames, holdCard } from './screens';
 
 const PLAYERS = ['Ana', 'Beto', 'Cami', 'Diego'];
 
@@ -212,3 +213,90 @@ test('Charadas con teclado: al pasar de palabra el foco va a la tarjeta, que sig
   await expect(card).toBeInViewport({ ratio: 1 });
   await page.keyboard.up('Enter');
 });
+
+test('la tarjeta vibra igual para todos al revelar', async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls: unknown[] = [];
+    Object.assign(window, { vibrations: calls });
+    Object.defineProperty(navigator, 'vibrate', { value: (pattern: unknown) => calls.push(pattern) });
+  });
+  await reachReveal(page);
+  for (let index = 0; index < PLAYERS.length; index += 1) {
+    await holdCard(page, 'impostor-card');
+    await page.mouse.up();
+    await page.getByRole('button', { name: /Siguiente participante|Terminar reparto/ }).click();
+  }
+
+  const calls = await page.evaluate(() => (window as unknown as { vibrations: unknown[] }).vibrations);
+  expect(calls).toEqual(Array(PLAYERS.length).fill(30));
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 375, height: 800 },
+  { width: 667, height: 375 },
+]) {
+  test(`la palabra de Charadas es grande y cabe entera a ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/charadas');
+    // Reemplaza las palabras del banco por las más largas y una corta, sin depender del azar.
+    const longest = Object.values(CHARADES)
+      .flat()
+      .sort(
+        (a, b) =>
+          Math.max(...b.split(' ').map((word) => word.length)) -
+            Math.max(...a.split(' ').map((word) => word.length)) || b.length - a.length,
+      )
+      .slice(0, 12);
+    const phrases = [...Object.values(CHARADES).flat()].sort((a, b) => b.length - a.length).slice(0, 12);
+    await page.getByRole('button', { name: 'Empezar a jugar' }).click();
+    await holdCard(page, 'charades-card');
+
+    const results = await page.getByTestId('charades-word').evaluate((word: HTMLElement, texts) => {
+      const box = word.parentElement!;
+      const original = parseFloat(getComputedStyle(word).fontSize);
+      const fits = () => word.scrollWidth <= box.clientWidth && word.offsetHeight <= box.clientHeight;
+      const fitsNow = fits();
+      word.style.overflowWrap = 'normal';
+      word.style.fontSize = `${original + 4}px`;
+      const own = { size: original, fits: fitsNow, couldGrow: original < 128 && fits() };
+      // Con el tamaño mínimo (24px) ninguna palabra debe partirse ni salirse.
+      word.style.fontSize = '24px';
+      return { own, bad: texts.filter((text) => ((word.textContent = text), !fits())) };
+    }, [...longest, ...phrases]);
+
+    expect(results.own).toMatchObject({ fits: true, couldGrow: false });
+    expect(results.own.size).toBeGreaterThan(40);
+    expect(results.bad).toEqual([]);
+  });
+}
+
+for (const { outcome, votes, title } of [
+  { outcome: 'gana el grupo', votes: 'impostor', title: '¡Encontraron al impostor!' },
+  { outcome: 'escapa', votes: 'otro', title: 'El impostor escapó' },
+]) {
+  test(`resultado cuando ${outcome}: animado, y quieto con movimiento reducido`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/impostor');
+    await enterNames(page, PLAYERS);
+    const impostor = await dealRoles(page, PLAYERS);
+    await page.getByRole('button', { name: 'Iniciar votación' }).click();
+    const voted = votes === 'impostor' ? impostor : PLAYERS.find((name) => name !== impostor);
+    await page.getByRole('button', { name: `Agregar un voto a ${voted}` }).click();
+    await page.getByRole('button', { name: 'Ver resultado' }).click();
+
+    await expect(page.getByRole('heading', { name: title })).toBeFocused();
+    const animations = () =>
+      page.getByTestId('result-banner').evaluate(
+        (banner) =>
+          [banner, ...banner.querySelectorAll('*')].filter(
+            (element) => getComputedStyle(element).animationName !== 'none',
+          ).length,
+      );
+    expect(await animations()).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await animations()).toBeGreaterThan(0);
+  });
+}

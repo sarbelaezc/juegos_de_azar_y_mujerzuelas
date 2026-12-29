@@ -7,13 +7,14 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { FitText } from '../../../../shared/fit-text/fit-text';
 import { focusInPlace } from '../../../../shared/focus/focus';
 import { HoldToReveal } from '../../../../shared/hold-to-reveal/hold-to-reveal';
 import { CharadasGame } from '../../charadas-game';
 
 @Component({
   selector: 'app-charadas-playing',
-  imports: [HoldToReveal],
+  imports: [HoldToReveal, FitText],
   templateUrl: './charadas-playing.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

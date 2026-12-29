@@ -1,10 +1,11 @@
 import { Directive, output } from '@angular/core';
 
+const VIBRATION_MS = 30;
 const ACTIVATION_KEYS = new Set([' ', 'Enter']);
 
 /**
  * Emits `holdStart` while a pointer (primary button) or Space/Enter holds the element,
- * and `holdEnd` as soon as the hold is released, cancelled, leaves, or loses focus.
+ * with a short vibration where supported, and `holdEnd` as soon as the hold is released, cancelled, leaves, or loses focus.
  */
 @Directive({
   selector: '[appHoldToReveal]',
@@ -38,6 +39,7 @@ export class HoldToReveal {
     ) {
       target.setPointerCapture(event.pointerId);
     }
+    navigator.vibrate?.(VIBRATION_MS);
     this.holdStart.emit();
   }
 

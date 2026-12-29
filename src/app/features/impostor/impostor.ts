@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { focusOnStageChange } from '../../shared/focus/focus';
+import { GameIcon } from '../../shared/game-icon/game-icon';
 import { HowToPlay } from '../../shared/how-to-play/how-to-play';
+import { LeaveGame } from '../../shared/leave-game/leave-game';
 import { ScreenWakeLock } from '../../shared/screen-wake-lock/screen-wake-lock';
 import { SiteHeader } from '../../shared/site-header/site-header';
 import { GameStage, ImpostorGame } from './impostor-game';
@@ -11,12 +13,15 @@ import { ImpostorReveal } from './stages/reveal/impostor-reveal';
 import { ImpostorSetup } from './stages/setup/impostor-setup';
 import { ImpostorVoting } from './stages/voting/impostor-voting';
 
+/** Etapas en las que salir de la página hace perder la ronda. */
+const ROUND_STAGES = new Set<GameStage>(['reveal', 'discussion', 'voting']);
 const SETUP_STAGES = new Set<GameStage>(['count', 'names', 'players']);
 
 @Component({
   selector: 'app-impostor',
   imports: [
     SiteHeader,
+    GameIcon,
     HowToPlay,
     ImpostorSetup,
     ImpostorPlayers,
@@ -37,5 +42,6 @@ export class Impostor {
   constructor() {
     focusOnStageChange(() => this.game.stage());
     inject(ScreenWakeLock).keepAwakeWhile(() => !SETUP_STAGES.has(this.game.stage()));
+    inject(LeaveGame).confirmWhile(() => ROUND_STAGES.has(this.game.stage()));
   }
 }
