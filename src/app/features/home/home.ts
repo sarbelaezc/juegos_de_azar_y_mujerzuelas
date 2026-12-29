@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ShareLink } from '../../shared/share-link/share-link';
 import { SiteHeader } from '../../shared/site-header/site-header';
 
 interface GameCard {
@@ -12,7 +13,7 @@ interface GameCard {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, SiteHeader],
+  imports: [RouterLink, SiteHeader, ShareLink],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
